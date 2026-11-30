@@ -27,6 +27,12 @@
       "magnet": "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=Baldomero+Pelicula+Ejemplo.mkv",
       "archivo": "Baldomero Pelicula Ejemplo.mkv",
       "ejemplo": true
+    },
+    {
+      "titulo": "La Odisea",
+      "anio": 2026,
+      "magnet": "magnet:?xt=urn:btih:5bb7a3048030d7ac650727a52bff75e50ce4f743&dn=La+Odisea+%282026%29+%5Bx265+1080p%5D%5BEsp%5D.mkv",
+      "archivo": "La Odisea (2026) [x265 1080p][Esp].mkv"
     }
   ]
 }
