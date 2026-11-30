@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "categoria": "documentales",
+  "descripcion": "Catálogo compartido de documentales de Baldomero. Funciona igual que películas, pero con su propia sección y sus propios elementos.",
+  "documentacion": {
+    "items": "Lista de documentales. Copia el ejemplo, cambia los datos y quita \"ejemplo\": true para publicarlo.",
+    "titulo": "Obligatorio. Título visible del documental.",
+    "anio": "Opcional. Año de estreno; ayuda a TMDB a encontrar la ficha correcta.",
+    "id_tmdb": "Opcional. ID numérico de TMDB; recomendado cuando el título pueda ser ambiguo.",
+    "imdb": "Opcional. Identificador IMDb (tt...).",
+    "magnet": "URI magnet:?xt=urn:btih:... o hash BTIH suelto. Se sube a la cuenta AllDebrid local del usuario al pulsar reproducción.",
+    "enlace": "Alternativa al magnet: URL http(s) compatible con AllDebrid.",
+    "enlaces": "Opcional. Lista de fuentes alternativas con url, archivo, tamano y calidad para ofrecer varias calidades.",
+    "archivo": "Opcional. Nombre del vídeo a elegir dentro del magnet cuando contenga varios archivos.",
+    "tamano": "Opcional. Tamaño en bytes de la fuente.",
+    "sinopsis": "Opcional. Sinopsis para la ficha; si falta se toma de TMDB.",
+    "poster": "Opcional. URL del cartel; si falta se toma de TMDB.",
+    "fanart": "Opcional. URL del fondo; si falta se toma de TMDB.",
+    "puntuacion": "Opcional. Nota de 0 a 10; si falta se muestra la nota pública de TMDB con ★.",
+    "ejemplo": "true marca una plantilla de prueba que Baldomero no muestra en el catálogo.",
+    "visible": "false oculta un elemento publicado sin borrarlo."
+  },
+  "items": [
+    {
+      "titulo": "PLANTILLA - Documental de prueba",
+      "anio": 2024,
+      "magnet": "magnet:?xt=urn:btih:2222222222222222222222222222222222222222&dn=Baldomero+Documental+Ejemplo.mkv",
+      "archivo": "Baldomero Documental Ejemplo.mkv",
+      "ejemplo": true
+    }
+  ]
+}

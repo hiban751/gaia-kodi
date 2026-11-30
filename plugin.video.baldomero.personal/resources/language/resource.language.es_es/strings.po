@@ -1,0 +1,109 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: plugin.video.baldomero.personal 0.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-23 00:00+0000\n"
+"PO-Revision-Date: 2026-11-23 00:00+0000\n"
+"Last-Translator: Baldomero\n"
+"Language-Team: Spanish\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: es_ES\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "#32000"
+msgid "General"
+msgstr "General"
+
+msgctxt "#32001"
+msgid "AllDebrid API Key"
+msgstr "API Key de AllDebrid"
+
+msgctxt "#32002"
+msgid "TMDB API Key"
+msgstr "API Key de TMDB"
+
+msgctxt "#32003"
+msgid "Local cache minutes"
+msgstr "Minutos de caché local"
+
+msgctxt "#32004"
+msgid "API key from your AllDebrid account. Prefer linking with PIN."
+msgstr "Clave API de tu cuenta de AllDebrid. Es mejor usar «Vincular AllDebrid con PIN»."
+
+msgctxt "#32005"
+msgid "Optional. Leave empty to use the TMDB key included with Baldomero; enter your own key to override it."
+msgstr "Opcional. Déjalo vacío para usar la clave de TMDB incluida en Baldomero; introduce la tuya para sustituirla."
+
+msgctxt "#32006"
+msgid "Minutes to reuse the shared catalog before downloading it again."
+msgstr "Tiempo durante el que se reutiliza el catálogo compartido antes de volver a descargarlo."
+
+msgctxt "#32007"
+msgid "Link AllDebrid with PIN"
+msgstr "Vincular AllDebrid con PIN"
+
+msgctxt "#32008"
+msgid "Unlink AllDebrid account"
+msgstr "Desvincular cuenta de AllDebrid"
+
+msgctxt "#32009"
+msgid "Link your own AllDebrid account without entering the API Key manually. Baldomero only uses it on this device to play the shared catalog."
+msgstr "Vincula tu propia cuenta de AllDebrid sin introducir la API Key manualmente. Baldomero solo la usa en este dispositivo para reproducir el catálogo compartido."
+
+msgctxt "#32010"
+msgid "Trakt"
+msgstr "Trakt"
+
+msgctxt "#32011"
+msgid "Enable Trakt tracking"
+msgstr "Activar seguimiento con Trakt"
+
+msgctxt "#32012"
+msgid "Trakt Client ID (optional)"
+msgstr "Trakt Client ID (opcional)"
+
+msgctxt "#32013"
+msgid "Trakt Client Secret (optional)"
+msgstr "Trakt Client Secret (opcional)"
+
+msgctxt "#32014"
+msgid "Authorize Trakt account"
+msgstr "Autorizar cuenta de Trakt"
+
+msgctxt "#32015"
+msgid "Unlink Trakt account"
+msgstr "Desvincular cuenta de Trakt"
+
+msgctxt "#32016"
+msgid "Synchronize watched movies with Trakt."
+msgstr "Sincroniza las películas vistas con Trakt."
+
+msgctxt "#32017"
+msgid "Baldomero uses a public Client ID: select Authorize and enter only the short code at auth.trakt.tv/activate. Set this field only to use your own Trakt app."
+msgstr "Baldomero usa un Client ID público: pulsa Autorizar y escribe solo el código corto en auth.trakt.tv/activate. Rellena este campo solo si usas tu propia aplicación de Trakt."
+
+msgctxt "#32018"
+msgid "Only needed for legacy Trakt applications that still provide a Client Secret."
+msgstr "Solo necesario para aplicaciones antiguas de Trakt que todavía proporcionan Client Secret."
+
+msgctxt "#32019"
+msgid "Trakt account linked."
+msgstr "Cuenta de Trakt vinculada."
+
+msgctxt "#32020"
+msgid "Trakt account unlinked."
+msgstr "Cuenta de Trakt desvinculada."
+
+msgctxt "#32021"
+msgid "Could not link Trakt."
+msgstr "No se pudo vincular Trakt."
+
+msgctxt "#32022"
+msgid "Refresh catalog / Force refresh"
+msgstr "Actualizar catálogo / Forzar refresco"
+
+msgctxt "#32023"
+msgid "Clear the local cache and reload the four shared JSON catalogs."
+msgstr "Borra la caché local y vuelve a cargar los cuatro JSON del catálogo compartido."

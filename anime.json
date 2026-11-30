@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "categoria": "anime",
+  "descripcion": "Catálogo compartido de anime de Baldomero. Se agrupa por serie y temporada igual que series, usando los episodios y títulos de TMDB cuando están disponibles.",
+  "documentacion": {
+    "items": "Lista de episodios de anime. Copia el ejemplo, cambia los datos y quita \"ejemplo\": true para publicarlo.",
+    "titulo": "Obligatorio. Título del anime (se agrupan los episodios con el mismo título o id_tmdb).",
+    "temporada": "Opcional. Número de temporada; si falta se usa la 1.",
+    "episodio": "Opcional. Número de episodio dentro de la temporada.",
+    "anio": "Opcional. Año de estreno del anime.",
+    "id_tmdb": "Opcional. ID numérico de TMDB del anime; recomendado para agrupar títulos con variantes.",
+    "imdb": "Opcional. Identificador IMDb (tt...).",
+    "magnet": "URI magnet:?xt=urn:btih:... o hash BTIH suelto del episodio o pack de temporada.",
+    "enlace": "Alternativa al magnet: URL http(s) compatible con AllDebrid.",
+    "enlaces": "Opcional. Lista de fuentes alternativas con url, archivo, tamano y calidad.",
+    "archivo": "Opcional. Nombre del archivo de vídeo a elegir dentro del magnet.",
+    "tamano": "Opcional. Tamaño en bytes de la fuente.",
+    "sinopsis": "Opcional. Sinopsis para la ficha; si falta se toma de TMDB.",
+    "poster": "Opcional. URL del cartel; si falta se toma de TMDB.",
+    "fanart": "Opcional. URL del fondo; si falta se toma de TMDB.",
+    "puntuacion": "Opcional. Nota de 0 a 10; si falta se muestra la nota pública de TMDB con ★.",
+    "ejemplo": "true marca una plantilla de prueba que Baldomero no muestra en el catálogo.",
+    "visible": "false oculta un elemento publicado sin borrarlo."
+  },
+  "items": [
+    {
+      "titulo": "PLANTILLA - Anime de prueba",
+      "temporada": 1,
+      "episodio": 1,
+      "anio": 2024,
+      "magnet": "magnet:?xt=urn:btih:3333333333333333333333333333333333333333&dn=Baldomero+Anime+Ejemplo+S01E01.mkv",
+      "archivo": "Baldomero Anime Ejemplo S01E01.mkv",
+      "ejemplo": true
+    }
+  ]
+}

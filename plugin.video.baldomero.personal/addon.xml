@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="plugin.video.baldomero.personal" name="Baldomero" version="1.0.0" provider-name="Hiban751">
+  <requires>
+    <import addon="xbmc.python" version="3.0.1"/>
+  </requires>
+  <extension point="xbmc.python.pluginsource" library="default.py">
+    <provides>video</provides>
+  </extension>
+  <extension point="xbmc.python.script" library="default.py" />
+  <extension point="xbmc.addon.metadata">
+    <summary lang="es">Catálogo compartido de vídeos reproducible con tu AllDebrid</summary>
+    <description lang="es">Baldomero lee el catálogo compartido (películas, series, documentales y anime) publicado en GitHub Pages, lo enriquece con TMDB y reproduce cada magnet o enlace usando la cuenta de AllDebrid vinculada en tu dispositivo.</description>
+    <summary lang="en_GB">Shared video catalog played with your own AllDebrid</summary>
+    <description lang="en_GB">Baldomero reads the shared catalog (movies, series, documentaries and anime) published on GitHub Pages, enriches it with TMDB and plays every magnet or link using the AllDebrid account linked on your device.</description>
+    <assets>
+      <icon>resources/icon.png</icon>
+      <fanart>resources/fanart.jpg</fanart>
+    </assets>
+    <platform>all</platform>
+  </extension>
+</addon>
