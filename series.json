@@ -31,6 +31,15 @@
       "magnet": "magnet:?xt=urn:btih:1111111111111111111111111111111111111111&dn=Baldomero+Serie+Ejemplo+S01E01.mkv",
       "archivo": "Baldomero Serie Ejemplo S01E01.mkv",
       "ejemplo": true
+    },
+    {
+      "titulo": "Blade Runner 2099",
+      "temporada": 1,
+      "episodio": 1,
+      "anio": 2099,
+      "magnet": "magnet:?xt=urn:btih:67bd20b447b020133120182307c24eb1e582d0fc&dn=Blade+Runner+2099+%5BHDTV%5D%5BCap.101%5D.avi",
+      "archivo": "Blade Runner 2099 [HDTV][Cap.101].avi",
+      "calidad": "1080"
     }
   ]
 }
