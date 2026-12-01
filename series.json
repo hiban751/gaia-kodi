@@ -81,6 +81,54 @@
       "magnet": "magnet:?xt=urn:btih:e3e46d73fa552e0cf58a9c273db3ae5c04f4069b&dn=Nocturno+%5BHDTV%5D%5BCap.105%5D.avi",
       "archivo": "Nocturno [HDTV][Cap.105].avi",
       "calidad": "1080p"
+    },
+    {
+      "titulo": "Sweetpea",
+      "temporada": 1,
+      "episodio": 1,
+      "magnet": "magnet:?xt=urn:btih:25af01c38ce5420d7feae8b58f0486c376650864&dn=Sweetpea+%5BHDTV+1080p%5D%5BCap.101%5D.mkv",
+      "archivo": "Sweetpea [HDTV 1080p][Cap.101].mkv",
+      "calidad": "1080p"
+    },
+    {
+      "titulo": "Sweetpea",
+      "temporada": 1,
+      "episodio": 2,
+      "magnet": "magnet:?xt=urn:btih:5f07a21f11fb67c277ad7cb9f7dcdb82b81411b5&dn=Sweetpea+%5BHDTV+1080p%5D%5BCap.102%5D.mkv",
+      "archivo": "Sweetpea [HDTV 1080p][Cap.102].mkv",
+      "calidad": "1080p"
+    },
+    {
+      "titulo": "Sweetpea",
+      "temporada": 1,
+      "episodio": 3,
+      "magnet": "magnet:?xt=urn:btih:68b073f0b5ec70510838e57961d4775a3bec4429&dn=Sweetpea+%5BHDTV+1080p%5D%5BCap.103%5D.mkv",
+      "archivo": "Sweetpea [HDTV 1080p][Cap.103].mkv",
+      "calidad": "1080p"
+    },
+    {
+      "titulo": "Sweetpea",
+      "temporada": 1,
+      "episodio": 4,
+      "magnet": "magnet:?xt=urn:btih:20e43f198cb9f6df75e7ccd14bc9eb0c3d6b0b1f&dn=Sweetpea+%5BHDTV+1080p%5D%5BCap.104%5D.mkv",
+      "archivo": "Sweetpea [HDTV 1080p][Cap.104].mkv",
+      "calidad": "1080p"
+    },
+    {
+      "titulo": "Sweetpea",
+      "temporada": 1,
+      "episodio": 5,
+      "magnet": "magnet:?xt=urn:btih:4fde8786f01013defaf70bf4b174edaa97cd2568&dn=Sweetpea+%5BHDTV+1080p%5D%5BCap.105%5D.mkv",
+      "archivo": "Sweetpea [HDTV 1080p][Cap.105].mkv",
+      "calidad": "1080p"
+    },
+    {
+      "titulo": "Sweetpea",
+      "temporada": 1,
+      "episodio": 6,
+      "magnet": "magnet:?xt=urn:btih:8a1043081a0bb303de480fadf97ce4fa1e389937&dn=Sweetpea+%5BHDTV+1080p%5D%5BCap.106%5D.mkv",
+      "archivo": "Sweetpea [HDTV 1080p][Cap.106].mkv",
+      "calidad": "1080p"
     }
   ]
 }
