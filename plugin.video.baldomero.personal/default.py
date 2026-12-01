@@ -328,6 +328,14 @@ def etiqueta_episodio(temporada, episodio):
     return 'S%02d' % numero_temporada
 
 
+def clave_resume_episodio(serie, temporada, episodio, titulo=''):
+    """Clave estable compartida por todas las calidades de un episodio."""
+    numero = _entero(episodio, 0)
+    if numero > 0:
+        return 'episodio:%s:%s' % (serie, etiqueta_episodio(temporada, numero))
+    return 'episodio:%s:%s' % (serie, parser.clave_agrupacion(titulo))
+
+
 def temporada_del_nombre(nombre):
     """Detecta la temporada explícita en un magnet o carpeta de pack."""
     texto = str(nombre or '')
@@ -403,7 +411,10 @@ def nombre_corto(nombre, maximo=46):
 def opcion_de_video(entrada):
     """Construye una opción de reproducción con calidad y tamaño visibles."""
     nombre = entrada.get('filename') or entrada.get('title') or ''
-    calidad = parser.extraer_calidad('%s %s' % (entrada.get('title') or '', nombre))
+    calidad_explicita = str(entrada.get('calidad') or '').strip()
+    calidad = (parser.extraer_calidad(calidad_explicita) if calidad_explicita else '')
+    if not calidad:
+        calidad = parser.extraer_calidad('%s %s' % (entrada.get('title') or '', nombre))
     size = entrada.get('size') or 0
     base = calidad or nombre or 'Predeterminada'
     etiqueta = base
@@ -452,6 +463,15 @@ def url_pelicula(fuentes, titulo, ids=None, clave=None):
         parametros['resume'] = clave
     if ids:
         parametros['trakt'] = json.dumps(ids, ensure_ascii=False)
+    return url_interna(**parametros)
+
+
+def url_episodio(fuentes, titulo, clave):
+    """Serializa las calidades de un episodio con una resume compartida."""
+    parametros = {'action': 'play', 'titulo': titulo,
+                  'fuentes': json.dumps(fuentes, ensure_ascii=False)}
+    if clave:
+        parametros['resume'] = clave
     return url_interna(**parametros)
 
 
@@ -1149,29 +1169,45 @@ def listar_episodios(categoria, serie, temporada):
     numero_temporada = _entero(temporada, 1) or 1
     catalogo = crear_catalogo()
     serie_meta = None
-    episodios = []
+    grupos = {}
     for entrada in catalogo:
         if (entrada['category'] == categoria and
                 clave_serie(entrada) == serie and
                 max(1, _entero(entrada.get('season'), 1)) == numero_temporada):
             if serie_meta is None:
                 serie_meta = entrada.get('metadata')
-            episodios.append(entrada)
+            numero = _entero(entrada.get('episode'), 0)
+            if numero > 0:
+                clave_grupo = ('episodio', numero_temporada, numero)
+            else:
+                clave_grupo = ('titulo', numero_temporada,
+                               parser.clave_agrupacion(entrada['title']))
+            if clave_grupo not in grupos:
+                grupos[clave_grupo] = {'numero': numero,
+                                       'titulo_crudo': entrada['title'],
+                                       'fuentes': []}
+            grupos[clave_grupo]['fuentes'].append(entrada)
 
     titulo_serie = (serie_meta or {}).get('titulo') or serie
     temporada_meta = metadata_temporada(serie_meta, numero_temporada) or {}
     episodios_tmdb = temporada_meta.get('episodios') or {}
 
-    for entrada in sorted(episodios, key=lambda dato: (
-            max(1, _entero(dato.get('season'), numero_temporada)),
-            _entero(dato.get('episode'), 0),
-            str(dato.get('title') or ''), str(dato.get('filename') or ''))):
-        numero = _entero(entrada.get('episode'), 0)
+    orden = sorted(grupos, key=lambda clave: (
+        grupos[clave]['numero'],
+        parser.clave_agrupacion(grupos[clave]['titulo_crudo']),
+        str(clave)))
+    for clave_grupo in orden:
+        grupo = grupos[clave_grupo]
+        numero = grupo['numero']
+        primera = grupo['fuentes'][0]
         episodio_meta = episodios_tmdb.get(numero) or {}
         nombre_tmdb = episodio_meta.get('titulo') or ''
         etiqueta_numero = etiqueta_episodio(numero_temporada, numero)
         titulo = ('%s - %s' % (etiqueta_numero, nombre_tmdb)) if nombre_tmdb else (
-            etiqueta_numero if numero else entrada['title'])
+            etiqueta_numero if numero else primera['title'])
+        fuentes = opciones_unicas([opcion_de_video(entrada)
+                                   for entrada in grupo['fuentes']])
+        etiqueta = ('%s (%d)' % (titulo, len(fuentes))) if len(fuentes) > 1 else titulo
 
         meta = None
         thumb = None
@@ -1186,14 +1222,13 @@ def listar_episodios(categoria, serie, temporada):
         info = {'title': nombre_tmdb or titulo, 'tvshowtitle': titulo_serie,
                 'season': numero_temporada, 'episode': numero or 0,
                 'mediatype': 'episode'}
-        item = crear_item(etiqueta_con_nota(titulo, meta, serie_meta), carpeta=False,
+        item = crear_item(etiqueta_con_nota(etiqueta, meta, serie_meta), carpeta=False,
                           info=info, icono='DefaultVideo.png',
                           meta=meta, thumb=thumb)
+        clave_resume = clave_resume_episodio(serie, numero_temporada, numero,
+                                             primera['title'])
         xbmcplugin.addDirectoryItem(
-            HANDLE,
-            url_interna(action='play', enlace=entrada['link'], titulo=titulo,
-                        archivo=entrada.get('filename') or ''),
-            item, False)
+            HANDLE, url_episodio(fuentes, titulo, clave_resume), item, False)
 
     xbmcplugin.setPluginCategory(HANDLE, '%s - Temporada %d' % (titulo_serie, numero_temporada))
     xbmcplugin.setContent(HANDLE, 'episodes')
