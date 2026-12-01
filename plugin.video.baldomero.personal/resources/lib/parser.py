@@ -180,7 +180,7 @@ def quitar_marcadores_episodio(texto):
         r'(?<!\d)\d{1,2}[xX]\d{1,4}(?!\d)',
         r'\b(?:caps?(?:itulo)?|episodio|ep|e)\.?\s*[- ._]*\d{1,4}\b',
         r'\b(?:temporada|temp|season)\.?\s*\d{1,2}\b',
-        r'(?<!\d)\d{1,4}(?!\d)\s*$',
+        r'(?<!\d)(?!19\d{2}|20\d{2})\d{1,4}(?!\d)\s*$',
     )
     for patron in limpiezas:
         texto = re.sub(patron, ' ', texto, flags=re.I)

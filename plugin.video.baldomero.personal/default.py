@@ -355,7 +355,7 @@ def titulo_busqueda(entrada):
     texto = re.sub(
         r'\b(?:CR|AAC\d(?:[ ._-]*\d)*|H[ ._-]?26[45]|DDP?5[ ._-]?1)\b',
         ' ', original, flags=re.I)
-    texto = re.sub(r'(?<!\d)\d{1,4}(?!\d)\s*$', ' ', texto)
+    texto = re.sub(r'(?<!\d)(?!19\d{2}|20\d{2})\d{1,4}(?!\d)\s*$', ' ', texto)
     texto = re.sub(r'\s+', ' ', texto).strip(' .-[]()')
     return texto or original
 
@@ -826,7 +826,8 @@ def metadata_de(entrada):
     if not clave:
         return None
 
-    anio = tmdb.extraer_anio('%s %s' % (entrada.get('filename', ''), original))
+    anio = ((entrada.get('metadata') or {}).get('anio') or entrada.get('anio') or
+            tmdb.extraer_anio('%s %s' % (entrada.get('filename', ''), original)))
     tipos = (('tv', 'movie') if entrada.get('category') in ('series', 'anime')
              else ('movie', 'tv'))
 
