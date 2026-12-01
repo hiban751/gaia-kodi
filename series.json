@@ -49,6 +49,38 @@
       "magnet": "magnet:?xt=urn:btih:597b66b305e83b7e6e3dafdb1dc33e24391b266e&dn=Nocturno+%5BHDTV%5D%5BCap.101%5D.avi",
       "archivo": "Nocturno [HDTV][Cap.101].avi",
       "calidad": "1080p"
+    },
+    {
+      "titulo": "Nocturno",
+      "temporada": 1,
+      "episodio": 2,
+      "magnet": "magnet:?xt=urn:btih:57e1c36d4a8d5905e6f46d731d06e5ba6d4919d0&dn=Nocturno+%5BHDTV+720p%5D%5BCap.102%5D.mkv",
+      "archivo": "Nocturno [HDTV 720p][Cap.102].mkv",
+      "calidad": "1080p"
+    },
+    {
+      "titulo": "Nocturno",
+      "temporada": 1,
+      "episodio": 3,
+      "magnet": "magnet:?xt=urn:btih:d7a538d4ed1d5331c7d912615b2410a6953ebaad&dn=Nocturno+%5BHDTV%5D%5BCap.103%5D.avi",
+      "archivo": "Nocturno [HDTV][Cap.103].avi",
+      "calidad": "1080p"
+    },
+    {
+      "titulo": "Nocturno",
+      "temporada": 1,
+      "episodio": 4,
+      "magnet": "magnet:?xt=urn:btih:6b7d796530215ad32250a76f43a78bc425e3122b&dn=Nocturno+%5BHDTV%5D%5BCap.104%5D.avi",
+      "archivo": "Nocturno [HDTV][Cap.104].avi",
+      "calidad": "1080p"
+    },
+    {
+      "titulo": "Nocturno",
+      "temporada": 1,
+      "episodio": 5,
+      "magnet": "magnet:?xt=urn:btih:e3e46d73fa552e0cf58a9c273db3ae5c04f4069b&dn=Nocturno+%5BHDTV%5D%5BCap.105%5D.avi",
+      "archivo": "Nocturno [HDTV][Cap.105].avi",
+      "calidad": "1080p"
     }
   ]
 }
