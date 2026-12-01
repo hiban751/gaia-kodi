@@ -1053,7 +1053,8 @@ def listar_categoria(categoria):
         grupos = {}
         for entrada in elementos:
             clave = entrada.get('movie_key') or parser.clave_pelicula(
-                titulo=entrada['title'], nombre=entrada.get('filename'))
+                titulo=entrada['title'], anio=entrada.get('anio'),
+                nombre=entrada.get('filename'))
             meta = entrada.get('metadata') or {}
             titulo = meta.get('titulo') or entrada['title'] or 'Sin título'
             if clave not in grupos:
