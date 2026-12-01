@@ -66,6 +66,13 @@
       "magnet": "magnet:?xt=urn:btih:8b92a3211d47468b574e44981c063c2f6bb506b8&dn=Clayface+%282026%29+%5BBluray+1080p%5D%5BEsp%5D.mkv",
       "archivo": "Clayface (2026) [Bluray 1080p][Esp].mkv",
       "calidad": "1080p"
+    },
+    {
+      "titulo": "La copia perfecta",
+      "anio": 2025,
+      "magnet": "magnet:?xt=urn:btih:3d3e9f4cefad97a710741fa30faa6243f4b421b5&dn=La+copia+perfecta+%28Laffaire+Bojarski%29+%282025%29+%5BBluray+1080p%5D%5BEsp%5D.mkv",
+      "archivo": "La copia perfecta (Laffaire Bojarski) (2025) [Bluray 1080p][Esp].mkv",
+      "calidad": "1080p"
     }
   ]
 }
