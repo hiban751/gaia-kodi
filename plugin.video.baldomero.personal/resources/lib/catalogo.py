@@ -217,7 +217,7 @@ def cargar(categoria, cache=None, minutos=15, forzar=False, usar_caducado=False)
 
     entradas = normalizar(datos, categoria)
     if cache is not None:
-        cache.set(SECCION_CACHE, url, entradas, minutos)
+        cache.reemplazar(SECCION_CACHE, url, entradas, minutos)
     xbmc.log('[Baldomero] Catálogo %s: %d entradas' % (categoria, len(entradas)),
              xbmc.LOGINFO)
     return entradas, False

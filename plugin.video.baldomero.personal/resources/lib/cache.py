@@ -95,6 +95,24 @@ class Cache(object):
         except (sqlite3.Error, TypeError, ValueError) as exc:
             xbmc.log('[Baldomero] Error escribiendo la caché: %s' % exc, xbmc.LOGDEBUG)
 
+    def reemplazar(self, seccion, clave, valor, minutos=None):
+        """Sustituye por completo un valor para que no queden datos obsoletos."""
+        ttl = self._ttl(minutos)
+        if not self.ruta or ttl <= 0:
+            return
+        try:
+            with sqlite3.connect(self.ruta, timeout=5) as conexion:
+                conexion.execute(
+                    'DELETE FROM baldomero_cache WHERE seccion=? AND clave=?',
+                    (str(seccion), str(clave)))
+                conexion.execute(
+                    'INSERT INTO baldomero_cache '
+                    '(seccion, clave, valor, creado) VALUES (?, ?, ?, ?)',
+                    (str(seccion), str(clave), json.dumps(valor), time.time()))
+        except (sqlite3.Error, TypeError, ValueError) as exc:
+            xbmc.log('[Baldomero] Error reemplazando la caché: %s' % exc,
+                     xbmc.LOGDEBUG)
+
     def get_sin_caducidad(self, seccion, clave):
         """Devuelve el valor guardado aunque haya caducado, o None."""
         if not self.ruta:
