@@ -16,6 +16,7 @@ import xbmcvfs
 
 # Los metadatos de TMDB apenas cambian: se guardan hasta 7 días.
 TTL_ESTABLE = 7 * 24 * 60
+SECCION_ESTADO = 'estado'
 
 
 class Cache(object):
@@ -136,24 +137,82 @@ class Cache(object):
             xbmc.log('[Baldomero] Error borrando el resume: %s' % exc, xbmc.LOGDEBUG)
 
     def limpiar(self, minutos=TTL_ESTABLE):
-        """Elimina entradas más antiguas que el TTL estable."""
+        """Elimina entradas antiguas sin borrar el estado de sincronización."""
         if not self.ruta:
             return
         try:
             limite = time.time() - self._ttl(minutos) * 60
             with sqlite3.connect(self.ruta, timeout=5) as conexion:
-                conexion.execute('DELETE FROM baldomero_cache WHERE creado < ?', (limite,))
+                conexion.execute(
+                    'DELETE FROM baldomero_cache WHERE creado < ? AND seccion <> ?',
+                    (limite, SECCION_ESTADO))
         except sqlite3.Error as exc:
             xbmc.log('[Baldomero] Error limpiando la caché: %s' % exc, xbmc.LOGDEBUG)
 
+    def _leer_estado(self, clave):
+        """Lee un valor de estado sin aplicar caducidad."""
+        if not self.ruta:
+            return None
+        try:
+            with sqlite3.connect(self.ruta, timeout=5) as conexion:
+                fila = conexion.execute(
+                    'SELECT valor FROM baldomero_cache WHERE seccion=? AND clave=?',
+                    (SECCION_ESTADO, str(clave))).fetchone()
+            if fila:
+                return json.loads(fila[0])
+        except (sqlite3.Error, TypeError, ValueError) as exc:
+            xbmc.log('[Baldomero] No se pudo leer el estado %s: %s' % (clave, exc),
+                     xbmc.LOGDEBUG)
+        return None
+
+    def _guardar_estado(self, clave, valor):
+        """Guarda un valor de estado sin caducidad."""
+        if not self.ruta:
+            return
+        try:
+            with sqlite3.connect(self.ruta, timeout=5) as conexion:
+                conexion.execute(
+                    'INSERT OR REPLACE INTO baldomero_cache '
+                    '(seccion, clave, valor, creado) VALUES (?, ?, ?, ?)',
+                    (SECCION_ESTADO, str(clave), json.dumps(valor), time.time()))
+        except (sqlite3.Error, TypeError, ValueError) as exc:
+            xbmc.log('[Baldomero] No se pudo guardar el estado %s: %s' %
+                     (clave, exc), xbmc.LOGDEBUG)
+
+    def obtener_claves_catalogo(self):
+        """Devuelve el conjunto de claves únicas vistas en la última sincronización."""
+        valor = self._leer_estado('claves_vistas')
+        if isinstance(valor, list):
+            return set(str(clave) for clave in valor)
+        return None
+
+    def guardar_claves_catalogo(self, claves):
+        """Guarda las claves únicas del catálogo tras una sincronización."""
+        self._guardar_estado('claves_vistas', sorted(str(clave) for clave in claves))
+
+    def obtener_ultima_sincronizacion(self):
+        """Devuelve la marca de tiempo de la última sincronización completada."""
+        valor = self._leer_estado('ultima_sincronizacion')
+        try:
+            return float(valor)
+        except (TypeError, ValueError):
+            return 0.0
+
+    def guardar_ultima_sincronizacion(self, momento=None):
+        """Guarda la marca de tiempo de la última sincronización completada."""
+        self._guardar_estado('ultima_sincronizacion',
+                             time.time() if momento is None else float(momento))
+
     def invalidar_catalogo(self):
-        """Borra de SQLite el catálogo y los metadatos derivados de los magnets."""
+        """Borra el catálogo cacheado sin perder el estado de sincronización."""
         if not self.ruta:
             return 0
         borrados = 0
         try:
             with sqlite3.connect(self.ruta, timeout=5) as conexion:
-                cursor = conexion.execute('DELETE FROM baldomero_cache')
+                cursor = conexion.execute(
+                    'DELETE FROM baldomero_cache WHERE seccion <> ?',
+                    (SECCION_ESTADO,))
                 borrados = cursor.rowcount
             xbmc.log('[Baldomero] Caché SQLite de catálogo invalidada: %d entradas' % borrados,
                      xbmc.LOGINFO)

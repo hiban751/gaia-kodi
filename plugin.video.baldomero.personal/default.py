@@ -44,7 +44,8 @@ ARGUMENTOS = dict(urllib.parse.parse_qsl(ARGUMENTOS_CRUDOS.lstrip('?')))
 ACCION_SCRIPT = (sys.argv[1] if len(sys.argv) > 1 and
                  sys.argv[1] in ('trakt_auth', 'trakt_revoke',
                                  'alldebrid_pin', 'alldebrid_revoke',
-                                 'refresh_catalog') else '')
+                                 'refresh_catalog', 'refresh_catalog_bg')
+                 else '')
 
 CATEGORIAS = (
     ('peliculas', 'Películas', 'movies'),
@@ -936,10 +937,26 @@ def enriquecer_catalogo(entradas):
     return entradas
 
 
-def crear_catalogo(forzar=False):
-    """Lee los cuatro JSON compartidos y devuelve el catálogo normalizado."""
+def crear_catalogo(forzar=False, estado=None, progreso=None):
+    """Lee los cuatro JSON compartidos y devuelve el catálogo normalizado.
+
+    ``estado`` permite conocer qué categorías se descargaron correctamente y
+    ``progreso`` actualiza, si existe, el diálogo de progreso de la interfaz.
+    """
     entradas = []
-    for categoria, _etiqueta, _contenido in CATEGORIAS:
+    total_categorias = len(CATEGORIAS)
+    for indice, (categoria, etiqueta, _contenido) in enumerate(CATEGORIAS):
+        if progreso is not None:
+            try:
+                if progreso.iscanceled():
+                    if estado is not None:
+                        estado['cancelado'] = True
+                    break
+                progreso.update(
+                    int(100 * indice / total_categorias),
+                    'Descargando %s...' % etiqueta)
+            except Exception:
+                pass
         try:
             leidas, _desde_cache = catalogo.cargar(
                 categoria, cache=cache_local(), minutos=minutos_cache(),
@@ -947,7 +964,11 @@ def crear_catalogo(forzar=False):
         except catalogo.CatalogoError as exc:
             xbmc.log('[Baldomero] Sección %s no disponible: %s' % (categoria, exc),
                      xbmc.LOGWARNING)
+            if estado is not None:
+                estado['fallos'].add(categoria)
             continue
+        if estado is not None:
+            estado['ok'].add(categoria)
         entradas.extend(leidas)
 
     visibles = [entrada for entrada in entradas if not entrada.get('ejemplo')]
@@ -960,30 +981,107 @@ def crear_catalogo(forzar=False):
     return enriquecer_catalogo(visibles)
 
 
-def refresh_catalog():
-    """Fuerza la descarga de los JSON compartidos y refresca Kodi."""
-    cache_local().invalidar_catalogo()
+def clave_unica_entrada(entrada):
+    """Clave estable para comparar el catálogo entre sincronizaciones."""
+    titulo = entrada.get('title') or entrada.get('filename') or ''
+    temporada = max(0, _entero(entrada.get('season'), 0))
+    episodio = max(0, _entero(entrada.get('episode'), 0))
+    enlace = str(entrada.get('link') or entrada.get('magnet') or '')
+    return '|'.join((str(entrada.get('category') or ''),
+                     parser.clave_agrupacion(titulo),
+                     str(temporada), str(episodio), enlace))
+
+
+def refresh_catalog(manual=True):
+    """Fuerza la descarga de los JSON compartidos y refresca Kodi.
+
+    Solo notifica novedades reales comparando las claves únicas con las ya
+    guardadas. Las actualizaciones automáticas no avisan si no hay cambios.
+    """
+    cache = cache_local()
+    if manual:
+        cache.invalidar_catalogo()
     _METADATOS.clear()
     _TEMPORADAS.clear()
     _SERIES_ALIAS.clear()
+
+    estado = {'ok': set(), 'fallos': set(), 'cancelado': False}
+    progreso = None
+    if manual:
+        try:
+            progreso = xbmcgui.DialogProgress()
+            progreso.create('Baldomero', 'Actualizando catálogo...')
+        except Exception as exc:
+            xbmc.log('[Baldomero] No se pudo abrir el progreso: %s' % exc,
+                     xbmc.LOGDEBUG)
+            progreso = None
+
+    actualizado = []
+    error = None
     try:
-        actualizado = crear_catalogo(forzar=True)
+        actualizado = crear_catalogo(forzar=True, estado=estado, progreso=progreso)
         xbmc.log('[Baldomero] Catálogo regenerado: %d entradas' % len(actualizado),
                  xbmc.LOGINFO)
-        mensaje = 'Catálogo de Baldomero actualizado (%d elementos).' % len(actualizado)
-        nivel = xbmc.LOGINFO
     except Exception as exc:
-        xbmc.log('[Baldomero] No se pudo refrescar el catálogo: %s' % exc, xbmc.LOGWARNING)
-        mensaje = 'No se pudo actualizar el catálogo.'
-        nivel = xbmc.LOGWARNING
-    icono = (xbmcgui.NOTIFICATION_INFO if nivel == xbmc.LOGINFO
-             else xbmcgui.NOTIFICATION_WARNING)
-    xbmcgui.Dialog().notification('Baldomero', mensaje, icono, 2500)
-    try:
-        xbmc.executebuiltin('Container.Refresh')
-    except Exception as exc:
-        xbmc.log('[Baldomero] No se pudo refrescar el contenedor: %s' % exc,
-                 xbmc.LOGDEBUG)
+        error = exc
+        xbmc.log('[Baldomero] No se pudo refrescar el catálogo: %s' % exc,
+                 xbmc.LOGWARNING)
+    finally:
+        if progreso is not None:
+            try:
+                progreso.close()
+            except Exception:
+                pass
+
+    claves_actuales = set(clave_unica_entrada(entrada) for entrada in actualizado)
+    claves_previas = cache.obtener_claves_catalogo()
+    primera_sincronizacion = claves_previas is None
+    if primera_sincronizacion:
+        claves_previas = set()
+    fallo_total = bool(estado['fallos']) and not estado['ok']
+    cancelado = estado.get('cancelado')
+
+    conservar = {clave for clave in claves_previas
+                 if clave.split('|', 1)[0] not in estado['ok']}
+    if error is not None:
+        claves_guardar = claves_previas
+        nuevos = 0
+    else:
+        claves_guardar = claves_actuales | conservar
+        nuevos = (0 if primera_sincronizacion
+                  else len(claves_actuales - claves_previas))
+
+    if error is None and not cancelado and not fallo_total:
+        cache.guardar_claves_catalogo(claves_guardar)
+        cache.guardar_ultima_sincronizacion()
+
+    total = len(claves_guardar)
+    if cancelado:
+        xbmc.log('[Baldomero] Actualización del catálogo cancelada', xbmc.LOGINFO)
+        mensaje = None
+        icono = xbmcgui.NOTIFICATION_INFO
+    elif error is not None or fallo_total:
+        mensaje = 'No se pudo actualizar el catálogo.' if manual else None
+        icono = xbmcgui.NOTIFICATION_WARNING
+    elif nuevos > 0:
+        mensaje = 'Baldomero actualizado: +%d nuevos (Total: %d)' % (nuevos, total)
+        icono = xbmcgui.NOTIFICATION_INFO
+    elif manual:
+        mensaje = 'Baldomero al día (sin novedades)'
+        icono = xbmcgui.NOTIFICATION_INFO
+    else:
+        mensaje = None
+        icono = xbmcgui.NOTIFICATION_INFO
+
+    if mensaje:
+        xbmcgui.Dialog().notification('Baldomero', mensaje, icono, 2500)
+
+    if manual:
+        try:
+            xbmc.executebuiltin('Container.Refresh')
+        except Exception as exc:
+            xbmc.log('[Baldomero] No se pudo refrescar el contenedor: %s' % exc,
+                     xbmc.LOGDEBUG)
     if HANDLE >= 0:
         xbmcplugin.endOfDirectory(HANDLE, succeeded=True)
 
@@ -1484,7 +1582,10 @@ def revocar_alldebrid():
 
 def enrutar():
     if ACCION_SCRIPT == 'refresh_catalog':
-        refresh_catalog()
+        refresh_catalog(manual=True)
+        return
+    if ACCION_SCRIPT == 'refresh_catalog_bg':
+        refresh_catalog(manual=False)
         return
     if ACCION_SCRIPT == 'trakt_auth':
         autorizar_trakt()
