@@ -182,11 +182,13 @@ def normalizar(datos, categoria):
     return entradas
 
 
-def cargar(categoria, cache=None, minutos=15, forzar=False):
+def cargar(categoria, cache=None, minutos=15, forzar=False, usar_caducado=False):
     """Descarga (o lee de caché) una categoría ya normalizada.
 
-    Devuelve (entradas, desde_cache). Si falla la red se reutiliza la última
-    copia guardada, aunque haya caducado, para no dejar la sección vacía.
+    Devuelve (entradas, desde_cache). Con ``usar_caducado`` se reutiliza
+    cualquier copia guardada en SQLite antes de descargar, de modo que listar
+    una categoría nunca bloquea la interfaz si ya hay datos locales. Si falla
+    la red se reutiliza la última copia guardada para no dejar la sección vacía.
     """
     url = url_de(categoria)
     if not forzar and cache is not None:
@@ -194,6 +196,12 @@ def cargar(categoria, cache=None, minutos=15, forzar=False):
         if isinstance(guardado, list):
             xbmc.log('[Baldomero] Catálogo %s desde caché' % categoria, xbmc.LOGDEBUG)
             return guardado, True
+        if usar_caducado:
+            respaldo = cache.get_sin_caducidad(SECCION_CACHE, url)
+            if isinstance(respaldo, list):
+                xbmc.log('[Baldomero] Catálogo %s desde caché local' % categoria,
+                         xbmc.LOGDEBUG)
+                return respaldo, True
 
     try:
         datos = _descargar(url)

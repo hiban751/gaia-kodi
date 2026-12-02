@@ -960,7 +960,7 @@ def crear_catalogo(forzar=False, estado=None, progreso=None):
         try:
             leidas, _desde_cache = catalogo.cargar(
                 categoria, cache=cache_local(), minutos=minutos_cache(),
-                forzar=forzar)
+                forzar=forzar, usar_caducado=not forzar)
         except catalogo.CatalogoError as exc:
             xbmc.log('[Baldomero] Sección %s no disponible: %s' % (categoria, exc),
                      xbmc.LOGWARNING)
@@ -1076,14 +1076,26 @@ def refresh_catalog(manual=True):
     if mensaje:
         xbmcgui.Dialog().notification('Baldomero', mensaje, icono, 2500)
 
-    if manual:
+    if manual and not cancelado:
         try:
-            xbmc.executebuiltin('Container.Refresh')
+            if _contenedor_en_ruta_refresco():
+                xbmc.executebuiltin('Container.Update(%s)' % sys.argv[0])
+            else:
+                xbmc.executebuiltin('Container.Refresh')
         except Exception as exc:
             xbmc.log('[Baldomero] No se pudo refrescar el contenedor: %s' % exc,
                      xbmc.LOGDEBUG)
     if HANDLE >= 0:
         xbmcplugin.endOfDirectory(HANDLE, succeeded=True)
+
+
+def _contenedor_en_ruta_refresco():
+    """Comprueba si la ventana actual es la propia acción de refresco."""
+    try:
+        ruta = xbmc.getInfoLabel('Container.FolderPath') or ''
+    except Exception:
+        return False
+    return 'action=refresh_catalog' in ruta
 
 
 def _item_refresco_catalogo():
@@ -1104,7 +1116,7 @@ def menu_principal():
 
     actualizar = _item_refresco_catalogo()
     xbmcplugin.addDirectoryItem(HANDLE, url_interna(action='refresh_catalog'),
-                                actualizar, True)
+                                actualizar, False)
 
     ajustes = crear_item('Ajustes de Baldomero', icono='DefaultSettings.png')
     xbmcplugin.addDirectoryItem(HANDLE, url_interna(action='ajustes'), ajustes, True)
@@ -1133,7 +1145,7 @@ def listar_categoria(categoria):
         vacio = crear_item('Sin elementos publicados en esta sección',
                            icono='DefaultFolder.png')
         xbmcplugin.addDirectoryItem(HANDLE, url_interna(action='refresh_catalog'),
-                                    vacio, True)
+                                    vacio, False)
         xbmcplugin.setPluginCategory(HANDLE, encabezado.get(categoria, 'Baldomero'))
         xbmcplugin.setContent(HANDLE, contenido.get(categoria, 'videos'))
         xbmcplugin.endOfDirectory(HANDLE)

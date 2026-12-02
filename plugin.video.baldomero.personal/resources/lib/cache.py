@@ -95,6 +95,21 @@ class Cache(object):
         except (sqlite3.Error, TypeError, ValueError) as exc:
             xbmc.log('[Baldomero] Error escribiendo la caché: %s' % exc, xbmc.LOGDEBUG)
 
+    def get_sin_caducidad(self, seccion, clave):
+        """Devuelve el valor guardado aunque haya caducado, o None."""
+        if not self.ruta:
+            return None
+        try:
+            with sqlite3.connect(self.ruta, timeout=5) as conexion:
+                fila = conexion.execute(
+                    'SELECT valor FROM baldomero_cache WHERE seccion=? AND clave=?',
+                    (str(seccion), str(clave))).fetchone()
+            if fila:
+                return json.loads(fila[0])
+        except (sqlite3.Error, ValueError, TypeError) as exc:
+            xbmc.log('[Baldomero] Error leyendo la caché: %s' % exc, xbmc.LOGDEBUG)
+        return None
+
     def get_resume(self, clave):
         """Devuelve el punto de reproducción guardado para una clave estable."""
         if not self.ruta or not clave:
