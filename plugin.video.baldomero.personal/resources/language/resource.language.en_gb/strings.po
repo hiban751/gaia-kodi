@@ -107,3 +107,19 @@ msgstr "Refresh catalog / Force refresh"
 msgctxt "#32023"
 msgid "Clear the local cache and reload the four shared JSON catalogs."
 msgstr "Clear the local cache and reload the four shared JSON catalogs."
+
+msgctxt "#32024"
+msgid "Show welcome greeting"
+msgstr "Show welcome greeting"
+
+msgctxt "#32025"
+msgid "User name"
+msgstr "User name"
+
+msgctxt "#32026"
+msgid "Name used in the welcome greeting. Leave empty to be asked only once."
+msgstr "Name used in the welcome greeting. Leave empty to be asked only once."
+
+msgctxt "#32027"
+msgid "Welcome greeting already asked"
+msgstr "Welcome greeting already asked"

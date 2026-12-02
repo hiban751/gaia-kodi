@@ -11,6 +11,7 @@ import re
 import sys
 import threading
 import time
+from datetime import datetime
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -147,6 +148,14 @@ def configuracion_booleana(clave):
         return bool(ADDON.getSettingBool(clave))
     except (AttributeError, RuntimeError, TypeError, ValueError):
         return str(ADDON.getSetting(clave) or '').lower() in ('true', '1', 'yes')
+
+
+def guardar_configuracion_booleana(clave, valor):
+    """Guarda un ajuste booleano con compatibilidad con Kodi 19+."""
+    try:
+        ADDON.setSettingBool(clave, bool(valor))
+    except (AttributeError, RuntimeError, TypeError, ValueError):
+        ADDON.setSetting(clave, 'true' if valor else 'false')
 
 
 def mensaje_trakt(identificador, defecto):
@@ -1104,8 +1113,43 @@ def _item_refresco_catalogo():
                       icono='DefaultAddonsUpdate.png')
 
 
+def mostrar_bienvenida():
+    """Muestra el saludo configurable solo al abrir la vista principal."""
+    if not configuracion_booleana('show_welcome'):
+        return
+    nombre = str(ADDON.getSetting('user_name') or '').strip()
+    if not nombre and not configuracion_booleana('welcome_asked'):
+        try:
+            texto = xbmcgui.Dialog().input('¿Cómo te llamas?')
+        except Exception:
+            texto = ''
+        texto = str(texto or '').strip()
+        if texto:
+            ADDON.setSetting('user_name', texto)
+            nombre = texto
+        guardar_configuracion_booleana('welcome_asked', True)
+    hora = datetime.now().hour
+    if 6 <= hora <= 13:
+        saludo = 'Buenos días'
+    elif 14 <= hora <= 20:
+        saludo = 'Buenas tardes'
+    else:
+        saludo = 'Buenas noches'
+    if nombre:
+        mensaje = '%s, %s, ¿qué te apetece ver hoy?' % (saludo, nombre)
+    else:
+        mensaje = '%s, ¿qué te apetece ver hoy?' % saludo
+    try:
+        xbmcgui.Dialog().notification('Baldomero', mensaje,
+                                      xbmcgui.NOTIFICATION_INFO, 4000)
+    except Exception as exc:
+        xbmc.log('[Baldomero] No se pudo mostrar el saludo: %s' % exc,
+                 xbmc.LOGDEBUG)
+
+
 def menu_principal():
     """Muestra las cuatro categorías del catálogo compartido y los ajustes."""
+    mostrar_bienvenida()
     iconos = {'peliculas': 'DefaultMovies.png', 'series': 'DefaultTVShows.png',
               'anime': 'DefaultTVShows.png', 'documentales': 'DefaultMovies.png'}
     for categoria, etiqueta, _contenido in CATEGORIAS:
