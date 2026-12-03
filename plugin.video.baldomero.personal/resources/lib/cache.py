@@ -236,6 +236,19 @@ class Cache(object):
         self._guardar_estado('ultima_sincronizacion',
                              time.time() if momento is None else float(momento))
 
+    def obtener_ultima_comprobacion_auto(self):
+        """Devuelve cuándo se lanzó por última vez la comprobación automática."""
+        valor = self._leer_estado('ultima_comprobacion_auto')
+        try:
+            return float(valor)
+        except (TypeError, ValueError):
+            return 0.0
+
+    def guardar_ultima_comprobacion_auto(self, momento=None):
+        """Guarda la marca de tiempo del último lanzamiento automático."""
+        self._guardar_estado('ultima_comprobacion_auto',
+                             time.time() if momento is None else float(momento))
+
     def invalidar_catalogo(self):
         """Borra el catálogo cacheado sin perder el estado de sincronización."""
         if not self.ruta:

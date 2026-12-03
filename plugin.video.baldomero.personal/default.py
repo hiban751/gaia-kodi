@@ -26,9 +26,11 @@ from resources.lib import (alldebrid, cache as cache_lib, catalogo, parser,
                            tmdb, trakt)
 
 ADDON = xbmcaddon.Addon()
+ADDON_ID = 'plugin.video.baldomero.personal'
 TRAKT_API_BASE = 'https://api.trakt.tv'
 TRAKT_URL_ACTIVACION = 'https://auth.trakt.tv/activate'
 TRAKT_USER_AGENT = 'BaldomeroKodi/1.0'
+COOLDOWN_ACTUALIZACION_AUTO = 45
 
 
 def _handle_desde_argv():
@@ -327,6 +329,11 @@ def clave_episodio(entrada):
         return ('episodio', temporada, numero)
     return ('archivo', temporada,
             str(entrada.get('filename') or entrada.get('link') or ''))
+
+
+def entrada_con_temporada(entrada):
+    """Indica si un elemento pertenece a una serie o docuserie con episodios."""
+    return entrada.get('season') is not None or entrada.get('episode') is not None
 
 
 def etiqueta_episodio(temporada, episodio):
@@ -858,8 +865,9 @@ def metadata_de(entrada):
 
     anio = ((entrada.get('metadata') or {}).get('anio') or entrada.get('anio') or
             tmdb.extraer_anio('%s %s' % (entrada.get('filename', ''), original)))
-    tipos = (('tv', 'movie') if entrada.get('category') in ('series', 'anime')
-             else ('movie', 'tv'))
+    es_serie = (entrada.get('category') in ('series', 'anime') or
+                entrada_con_temporada(entrada))
+    tipos = (('tv', 'movie') if es_serie else ('movie', 'tv'))
 
     # El catálogo compartido puede indicar el ID exacto de TMDB: se usa para
     # evitar que un título genérico resuelva a una película distinta.
@@ -1147,8 +1155,38 @@ def mostrar_bienvenida():
                  xbmc.LOGDEBUG)
 
 
+def _programar_actualizacion_automatica():
+    """Lanza en segundo plano la sincronización al abrir el menú principal.
+
+    Usa un cooldown para no repetir la descarga cada vez que el usuario vuelve
+    atrás al menú. La comprobación manual queda fuera de este control.
+    """
+    try:
+        cache = cache_local()
+        ahora = time.time()
+        ultima = max(cache.obtener_ultima_comprobacion_auto(),
+                     cache.obtener_ultima_sincronizacion())
+        if ultima and (ahora - ultima) < COOLDOWN_ACTUALIZACION_AUTO:
+            xbmc.log('[Baldomero] Actualización automática en espera (cooldown)',
+                     xbmc.LOGDEBUG)
+            return
+        cache.guardar_ultima_comprobacion_auto(ahora)
+    except Exception as exc:
+        xbmc.log('[Baldomero] No se pudo preparar la actualización automática: %s' % exc,
+                 xbmc.LOGDEBUG)
+        return
+    try:
+        xbmc.executebuiltin('RunScript(%s, refresh_catalog_bg)' % ADDON_ID)
+        xbmc.log('[Baldomero] Actualización automática lanzada en segundo plano',
+                 xbmc.LOGDEBUG)
+    except Exception as exc:
+        xbmc.log('[Baldomero] No se pudo lanzar la actualización automática: %s' % exc,
+                 xbmc.LOGDEBUG)
+
+
 def menu_principal():
     """Muestra las cuatro categorías del catálogo compartido y los ajustes."""
+    _programar_actualizacion_automatica()
     mostrar_bienvenida()
     iconos = {'peliculas': 'DefaultMovies.png', 'series': 'DefaultTVShows.png',
               'anime': 'DefaultTVShows.png', 'documentales': 'DefaultMovies.png'}
@@ -1175,6 +1213,72 @@ def abrir_ajustes():
     xbmcplugin.endOfDirectory(HANDLE)
 
 
+def _listar_grupos_series(categoria, elementos):
+    """Añade las carpetas de series, anime o docuseries con episodios."""
+    grupos = {}
+    for entrada in elementos:
+        clave = clave_serie(entrada)
+        meta = entrada.get('metadata') or {}
+        titulo = meta.get('titulo') or entrada['title'] or 'Sin título'
+        if clave not in grupos:
+            grupos[clave] = {'titulo': titulo, 'episodios': set(), 'meta': None}
+        if grupos[clave]['meta'] is None and meta:
+            grupos[clave]['meta'] = meta
+            if meta.get('titulo'):
+                grupos[clave]['titulo'] = meta['titulo']
+        grupos[clave]['episodios'].add(clave_episodio(entrada))
+
+    for clave in sorted(grupos, key=lambda valor: str(grupos[valor]['titulo'])):
+        grupo = grupos[clave]
+        total = len(grupo['episodios'])
+        item = crear_item(
+            etiqueta_con_nota('%s (%d)' % (grupo['titulo'], total),
+                              grupo['meta']),
+            info={'title': grupo['titulo'], 'tvshowtitle': grupo['titulo'],
+                  'mediatype': 'tvshow'},
+            icono='DefaultTVShows.png', meta=grupo['meta'])
+        xbmcplugin.addDirectoryItem(
+            HANDLE,
+            url_interna(action='serie', categoria=categoria, serie=clave),
+            item, True)
+
+
+def _listar_peliculas(categoria, elementos):
+    """Añade películas o documentales sueltos agrupando sus fuentes."""
+    vistas = vistas_trakt()
+    grupos = {}
+    for entrada in elementos:
+        clave = entrada.get('movie_key') or parser.clave_pelicula(
+            titulo=entrada['title'], anio=entrada.get('anio'),
+            nombre=entrada.get('filename'))
+        meta = entrada.get('metadata') or {}
+        titulo = meta.get('titulo') or entrada['title'] or 'Sin título'
+        if clave not in grupos:
+            grupos[clave] = {'titulo': titulo, 'meta': meta, 'fuentes': []}
+        elif not grupos[clave]['meta'] and meta:
+            grupos[clave]['meta'] = meta
+        grupos[clave]['fuentes'].append(entrada)
+
+    for clave in sorted(grupos, key=lambda valor: grupos[valor]['titulo']):
+        grupo = grupos[clave]
+        grupo['fuentes'].sort(key=lambda dato: (
+            str(dato.get('title') or ''),
+            _entero(dato.get('season'), 1),
+            _entero(dato.get('episode'), 0),
+            str(dato.get('filename') or '')))
+        fuentes = opciones_unicas([opcion_de_video(entrada)
+                                   for entrada in grupo['fuentes']])
+        titulo = grupo['titulo']
+        ids = ids_trakt_de_entrada(grupo['fuentes'][0])
+        etiqueta = '%s (%d)' % (titulo, len(fuentes)) if len(fuentes) > 1 else titulo
+        etiqueta = etiqueta_con_nota(etiqueta, grupo['meta'])
+        item = crear_item(etiqueta, carpeta=False, icono='DefaultMovies.png',
+                          info={'title': titulo, 'mediatype': 'movie'},
+                          meta=grupo['meta'], visto=coincide_con_vistas(ids, vistas))
+        xbmcplugin.addDirectoryItem(
+            HANDLE, url_pelicula(fuentes, titulo, ids, clave=clave), item, False)
+
+
 def listar_categoria(categoria):
     """Lista una categoría: vídeos sueltos o carpetas de serie/anime."""
     catalogo_actual = crear_catalogo()
@@ -1196,84 +1300,17 @@ def listar_categoria(categoria):
         return
 
     if categoria in ('series', 'anime'):
-        grupos = {}
-        for entrada in elementos:
-            clave = clave_serie(entrada)
-            meta = entrada.get('metadata') or {}
-            titulo = meta.get('titulo') or entrada['title'] or 'Sin título'
-            if clave not in grupos:
-                grupos[clave] = {'titulo': titulo, 'episodios': set(), 'meta': None}
-            if grupos[clave]['meta'] is None and meta:
-                grupos[clave]['meta'] = meta
-                if meta.get('titulo'):
-                    grupos[clave]['titulo'] = meta['titulo']
-            grupos[clave]['episodios'].add(clave_episodio(entrada))
-
-        for clave in sorted(grupos, key=lambda valor: str(grupos[valor]['titulo'])):
-            grupo = grupos[clave]
-            total = len(grupo['episodios'])
-            item = crear_item(
-                etiqueta_con_nota('%s (%d)' % (grupo['titulo'], total),
-                                  grupo['meta']),
-                info={'title': grupo['titulo'], 'tvshowtitle': grupo['titulo'],
-                      'mediatype': 'tvshow'},
-                icono='DefaultTVShows.png', meta=grupo['meta'])
-            xbmcplugin.addDirectoryItem(
-                HANDLE,
-                url_interna(action='serie', categoria=categoria, serie=clave),
-                item, True)
-    elif categoria == 'peliculas':
-        vistas = vistas_trakt()
-        grupos = {}
-        for entrada in elementos:
-            clave = entrada.get('movie_key') or parser.clave_pelicula(
-                titulo=entrada['title'], anio=entrada.get('anio'),
-                nombre=entrada.get('filename'))
-            meta = entrada.get('metadata') or {}
-            titulo = meta.get('titulo') or entrada['title'] or 'Sin título'
-            if clave not in grupos:
-                grupos[clave] = {'titulo': titulo, 'meta': meta, 'fuentes': []}
-            elif not grupos[clave]['meta'] and meta:
-                grupos[clave]['meta'] = meta
-            grupos[clave]['fuentes'].append(entrada)
-
-        for clave in sorted(grupos, key=lambda valor: grupos[valor]['titulo']):
-            grupo = grupos[clave]
-            grupo['fuentes'].sort(key=lambda dato: (
-                str(dato.get('title') or ''),
-                _entero(dato.get('season'), 1),
-                _entero(dato.get('episode'), 0),
-                str(dato.get('filename') or '')))
-            fuentes = opciones_unicas([opcion_de_video(entrada)
-                                       for entrada in grupo['fuentes']])
-            titulo = grupo['titulo']
-            ids = ids_trakt_de_entrada(grupo['fuentes'][0])
-            etiqueta = '%s (%d)' % (titulo, len(fuentes)) if len(fuentes) > 1 else titulo
-            etiqueta = etiqueta_con_nota(etiqueta, grupo['meta'])
-            item = crear_item(etiqueta, carpeta=False, icono='DefaultMovies.png',
-                              info={'title': titulo, 'mediatype': 'movie'},
-                              meta=grupo['meta'], visto=coincide_con_vistas(ids, vistas))
-            xbmcplugin.addDirectoryItem(
-                HANDLE, url_pelicula(fuentes, titulo, ids, clave=clave), item, False)
+        _listar_grupos_series(categoria, elementos)
+    elif categoria == 'documentales':
+        series = [entrada for entrada in elementos if entrada_con_temporada(entrada)]
+        sueltos = [entrada for entrada in elementos
+                   if not entrada_con_temporada(entrada)]
+        if series:
+            _listar_grupos_series(categoria, series)
+        if sueltos:
+            _listar_peliculas(categoria, sueltos)
     else:
-        vistas = vistas_trakt()
-        for entrada in sorted(elementos, key=lambda dato: (
-                dato.get('metadata') or {}).get('titulo') or dato['title']):
-            meta = entrada.get('metadata') or {}
-            titulo = meta.get('titulo') or entrada['title'] or 'Sin título'
-            ids = ids_trakt_de_entrada(entrada)
-            item = crear_item(etiqueta_con_nota(titulo, meta), carpeta=False,
-                              icono='DefaultMovies.png',
-                              info={'title': titulo, 'mediatype': 'movie'}, meta=meta,
-                              visto=coincide_con_vistas(ids, vistas))
-            clave = entrada.get('movie_key') or parser.clave_pelicula(
-                titulo=entrada['title'], nombre=entrada.get('filename'))
-            parametros = {'action': 'play', 'enlace': entrada['link'],
-                          'titulo': entrada['title'], 'resume': clave,
-                          'archivo': entrada.get('filename') or ''}
-            if ids:
-                parametros['trakt'] = json.dumps(ids, ensure_ascii=False)
-            xbmcplugin.addDirectoryItem(HANDLE, url_interna(**parametros), item, False)
+        _listar_peliculas(categoria, elementos)
 
     xbmcplugin.setPluginCategory(HANDLE, encabezado.get(categoria, 'Baldomero'))
     xbmcplugin.setContent(HANDLE, contenido.get(categoria, 'videos'))
@@ -1290,6 +1327,10 @@ def listar_temporadas(categoria, serie):
                 serie_meta = entrada.get('metadata')
             numero = max(1, _entero(entrada.get('season'), 1))
             temporadas.setdefault(numero, set()).add(clave_episodio(entrada))
+
+    if len(temporadas) == 1:
+        listar_episodios(categoria, serie, next(iter(temporadas)))
+        return
 
     titulo_serie = (serie_meta or {}).get('titulo') or serie
     for numero in sorted(temporadas):
