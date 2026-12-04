@@ -36,11 +36,10 @@
       "titulo": "Blade Runner 2099",
       "temporada": 1,
       "episodio": 1,
-      "anio": 2026,
-      "id_tmdb": 171802,
       "magnet": "magnet:?xt=urn:btih:67bd20b447b020133120182307c24eb1e582d0fc&dn=Blade+Runner+2099+%5BHDTV%5D%5BCap.101%5D.avi",
       "archivo": "Blade Runner 2099 [HDTV][Cap.101].avi",
-      "calidad": "1080"
+      "calidad": "1080",
+      "id_tmdb": 171802
     },
     {
       "titulo": "Nocturno",
@@ -715,8 +714,7 @@
       "calidad": "1080p"
     },
     {
-      "titulo": "Blade Runner",
-      "anio": 2099,
+      "titulo": "Blade Runner 2099",
       "temporada": 1,
       "episodio": 2,
       "magnet": "magnet:?xt=urn:btih:aa94b5cef10d9c9aef87bd6e7bbdf80edfff22cb&dn=Blade+Runner+2099+%5BHDTV+1080p%5D%5BCap.102%5D",
@@ -725,8 +723,7 @@
       "tamano": 3592620185
     },
     {
-      "titulo": "Blade Runner",
-      "anio": 2099,
+      "titulo": "Blade Runner 2099",
       "temporada": 1,
       "episodio": 3,
       "magnet": "magnet:?xt=urn:btih:0a2c5fbd405ff3bf6a8c90a2319dc5e8ebce6696&dn=Blade+Runner+2099+%5BHDTV+1080p%5D%5BCap.103%5D",
@@ -735,8 +732,7 @@
       "tamano": 3003582377
     },
     {
-      "titulo": "Blade Runner",
-      "anio": 2099,
+      "titulo": "Blade Runner 2099",
       "temporada": 1,
       "episodio": 4,
       "magnet": "magnet:?xt=urn:btih:48476db8aa7112dc79eba159a1c5272a4f4b9146&dn=Blade+Runner+2099+%5BHDTV+1080p%5D%5BCap.104%5D",
@@ -745,8 +741,7 @@
       "tamano": 1843864171
     },
     {
-      "titulo": "Blade Runner",
-      "anio": 2099,
+      "titulo": "Blade Runner 2099",
       "temporada": 1,
       "episodio": 5,
       "magnet": "magnet:?xt=urn:btih:7f8fe5bdebcb2cd5661ae49b8e961ac3f2517866&dn=Blade+Runner+2099+%5BHDTV+1080p%5D%5BCap.105%5D",
@@ -755,8 +750,7 @@
       "tamano": 2895856497
     },
     {
-      "titulo": "Blade Runner",
-      "anio": 2099,
+      "titulo": "Blade Runner 2099",
       "temporada": 1,
       "episodio": 6,
       "magnet": "magnet:?xt=urn:btih:92a7ea9aaeef08e239f3c10c747ba2fa5e3de0ab&dn=Blade+Runner+2099+%5BHDTV+1080p%5D%5BCap.106%5D",
@@ -765,8 +759,7 @@
       "tamano": 3300791412
     },
     {
-      "titulo": "Blade Runner",
-      "anio": 2099,
+      "titulo": "Blade Runner 2099",
       "temporada": 1,
       "episodio": 7,
       "magnet": "magnet:?xt=urn:btih:5f2802b352b4f1ae66a3ca06373df493a3e0c77b&dn=Blade+Runner+2099+%5BHDTV+1080p%5D%5BCap.107%5D",
@@ -775,8 +768,7 @@
       "tamano": 2623904841
     },
     {
-      "titulo": "Blade Runner",
-      "anio": 2099,
+      "titulo": "Blade Runner 2099",
       "temporada": 1,
       "episodio": 8,
       "magnet": "magnet:?xt=urn:btih:1f84d47e462fafbbdd344e74c65ab6165f1c8710&dn=Blade+Runner+2099+%5BHDTV+1080p%5D%5BCap.108%5D",
