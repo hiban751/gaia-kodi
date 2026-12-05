@@ -87,6 +87,14 @@
       "magnet": "magnet:?xt=urn:btih:aac91432753e6cbae27d1318b9a148d53b6f5223&dn=El+Ni%C3%B1o+%282026%29+%5BBluray+720p%5D%5BEsp%5D",
       "archivo": "El Niño (2026) [Bluray 720p][Esp].mkv",
       "calidad": "720p"
+    },
+    {
+      "titulo": "The Gallerist",
+      "anio": 2026,
+      "magnet": "magnet:?xt=urn:btih:cc9f87d80f99c94e0ac69b74f649d272d4acb582&dn=The+Gallerist+%282026%29+%5BBluray+1080p%5D%5BEsp%5D",
+      "archivo": "The Gallerist (2026) [Bluray 1080p][Esp].mkv",
+      "calidad": "1080p",
+      "tamano": 6264026127
     }
   ]
 }
