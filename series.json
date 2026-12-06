@@ -775,6 +775,42 @@
       "archivo": "Blade Runner 2099 [HDTV 1080p][Cap.108].mkv",
       "calidad": "1080p",
       "tamano": 3305920146
+    },
+    {
+      "titulo": "American Crossing",
+      "temporada": 1,
+      "episodio": 1,
+      "magnet": "magnet:?xt=urn:btih:b64cd8a99cd396a7b4f570098f483a2c29a483cb&dn=American+Crossing+%5BHDTV+1080p%5D%5BCap.101%5D",
+      "archivo": "American Crossing [HDTV 1080p][Cap.101].mkv",
+      "calidad": "1080p",
+      "tamano": 3750251148
+    },
+    {
+      "titulo": "American Crossing",
+      "temporada": 1,
+      "episodio": 2,
+      "magnet": "magnet:?xt=urn:btih:d0ad52445ff58c9d245242575ac99713afd241e9&dn=American+Crossing+%5BHDTV+1080p%5D%5BCap.102%5D",
+      "archivo": "American Crossing [HDTV 1080p][Cap.102].mkv",
+      "calidad": "1080p",
+      "tamano": 3835179114
+    },
+    {
+      "titulo": "American Crossing",
+      "temporada": 1,
+      "episodio": 3,
+      "magnet": "magnet:?xt=urn:btih:31489743b587d630c207946c0cac98d5a4bdaad4&dn=American+Crossing+%5BHDTV+1080p%5D%5BCap.103%5D",
+      "archivo": "American Crossing [HDTV 1080p][Cap.103].mkv",
+      "calidad": "1080p",
+      "tamano": 3868277483
+    },
+    {
+      "titulo": "American Crossing",
+      "temporada": 1,
+      "episodio": 4,
+      "magnet": "magnet:?xt=urn:btih:1cba5d63f63043f0230e7f750371e57a6168d0a8&dn=American+Crossing+%5BHDTV+1080p%5D%5BCap.104%5D",
+      "archivo": "American Crossing [HDTV 1080p][Cap.104].mkv",
+      "calidad": "1080p",
+      "tamano": 3831557767
     }
   ]
 }
