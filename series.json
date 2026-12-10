@@ -911,6 +911,33 @@
       "archivo": "El ultimo aniversario [HDTV 720p][Cap.103].mkv",
       "calidad": "720p",
       "tamano": 1206749467
+    },
+    {
+      "titulo": "La planta de los repescados",
+      "temporada": 1,
+      "episodio": 1,
+      "magnet": "magnet:?xt=urn:btih:e25d55b5907b690cae708a978d8f477f3d78335e&dn=La+planta+de+los+repescados+%5BHDTV+1080p%5D%5BCap.101%5D",
+      "archivo": "La planta de los repescados [HDTV 1080p][Cap.101].mkv",
+      "calidad": "1080p",
+      "tamano": 3242356189
+    },
+    {
+      "titulo": "La planta de los repescados",
+      "temporada": 1,
+      "episodio": 2,
+      "magnet": "magnet:?xt=urn:btih:807f24a9c28442bd7655c9dc0167893c97a361a2&dn=La+planta+de+los+repescados+%5BHDTV+1080p%5D%5BCap.102%5D",
+      "archivo": "La planta de los repescados [HDTV 1080p][Cap.102].mkv",
+      "calidad": "1080p",
+      "tamano": 3304201241
+    },
+    {
+      "titulo": "La planta de los repescados",
+      "temporada": 1,
+      "episodio": 3,
+      "magnet": "magnet:?xt=urn:btih:4c2d13b407a1f58e84652d8e9ba633c9ee094ee1&dn=La+planta+de+los+repescados+%5BHDTV+1080p%5D%5BCap.103%5D",
+      "archivo": "La planta de los repescados [HDTV 1080p][Cap.103].mkv",
+      "calidad": "1080p",
+      "tamano": 3319512413
     }
   ]
 }
