@@ -51,6 +51,24 @@
       "archivo": "Quién mató a la viuda del banquero (2026) [Bluray 1080p][Esp].mkv",
       "calidad": "1080p",
       "tamano": 2739058693
+    },
+    {
+      "titulo": "Los años sucios",
+      "temporada": 1,
+      "episodio": 1,
+      "magnet": "magnet:?xt=urn:btih:64df7c37344ebd389d6724780192d5e9c95083db&dn=Los+a%C3%B1os+sucios+%5BHDTV+1080p%5D%5BCap.101%5D",
+      "archivo": "Los años sucios [HDTV 1080p][Cap.101].mkv",
+      "calidad": "1080p",
+      "tamano": 1214458432
+    },
+    {
+      "titulo": "Los años sucios",
+      "temporada": 1,
+      "episodio": 2,
+      "magnet": "magnet:?xt=urn:btih:f93c181fabac1668891965d68910b89957bf8338&dn=Los+a%C3%B1os+sucios+%5BHDTV+1080p%5D%5BCap.102%5D",
+      "archivo": "Los años sucios [HDTV 1080p][Cap.102].mkv",
+      "calidad": "1080p",
+      "tamano": 1263846766
     }
   ]
 }
