@@ -938,6 +938,51 @@
       "archivo": "La planta de los repescados [HDTV 1080p][Cap.103].mkv",
       "calidad": "1080p",
       "tamano": 3319512413
+    },
+    {
+      "titulo": "El buen jefe",
+      "temporada": 1,
+      "episodio": 4,
+      "magnet": "magnet:?xt=urn:btih:0f258b808a078677759855cdb7aa726ce26291cc&dn=El+buen+jefe+%5BHDTV+1080p%5D%5BCap.104%5D",
+      "archivo": "El buen jefe [HDTV 1080p][Cap.104].mkv",
+      "calidad": "1080p",
+      "tamano": 2506285394
+    },
+    {
+      "titulo": "El buen jefe",
+      "temporada": 1,
+      "episodio": 5,
+      "magnet": "magnet:?xt=urn:btih:e046dd4acf09323e772ce34c158744cb99628999&dn=El+buen+jefe+%5BHDTV+1080p%5D%5BCap.105%5D",
+      "archivo": "El buen jefe [HDTV 1080p][Cap.105].mkv",
+      "calidad": "1080p",
+      "tamano": 3108635823
+    },
+    {
+      "titulo": "El buen jefe",
+      "temporada": 1,
+      "episodio": 6,
+      "magnet": "magnet:?xt=urn:btih:8b438a14fff7878f48c5a03917dd4127ac7ea2c1&dn=El+buen+jefe+%5BHDTV+1080p%5D%5BCap.106%5D",
+      "archivo": "El buen jefe [HDTV 1080p][Cap.106].mkv",
+      "calidad": "1080p",
+      "tamano": 2403888284
+    },
+    {
+      "titulo": "Nocturno",
+      "temporada": 1,
+      "episodio": 6,
+      "magnet": "magnet:?xt=urn:btih:55787e626bf03393d3039332316c4b35e572bfaf&dn=Nocturno+%5BHDTV+1080p%5D%5BCap.106%5D",
+      "archivo": "Nocturno [HDTV 1080p][Cap.106].mkv",
+      "calidad": "1080p",
+      "tamano": 3145534376
+    },
+    {
+      "titulo": "Nocturno",
+      "temporada": 1,
+      "episodio": 7,
+      "magnet": "magnet:?xt=urn:btih:738e6e7daf41c4f70d0497078ece71ee3e8962cb&dn=Nocturno+%5BHDTV+1080p%5D%5BCap.107%5D",
+      "archivo": "Nocturno [HDTV 1080p][Cap.107].mkv",
+      "calidad": "1080p",
+      "tamano": 2642139031
     }
   ]
 }
