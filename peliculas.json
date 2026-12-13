@@ -138,6 +138,30 @@
       "archivo": "Este Oeste (2024) [Bluray 1080p][Esp].mkv",
       "calidad": "1080p",
       "tamano": 8511566846
+    },
+    {
+      "titulo": "Agua salada",
+      "anio": 2025,
+      "magnet": "magnet:?xt=urn:btih:2b4c6278d5fcc2984453b4ce7c29a798440ecee9&dn=Agua+salada+%282025%29+%5BBluray+1080p%5D%5BEsp%5D",
+      "archivo": "Agua salada (2025) [Bluray 1080p][Esp].mkv",
+      "calidad": "1080p",
+      "tamano": 6347502241
+    },
+    {
+      "titulo": "Kakeru",
+      "anio": 2026,
+      "magnet": "magnet:?xt=urn:btih:cafeef6baded156195d3a5811b8ae577023f15bd&dn=Kakeru+%282026%29+%5BBluray+1080p%5D%5BEsp%5D",
+      "archivo": "Kakeru (2026) [Bluray 1080p][Esp].mkv",
+      "calidad": "1080p",
+      "tamano": 9080165007
+    },
+    {
+      "titulo": "Mother Mary",
+      "anio": 2026,
+      "magnet": "magnet:?xt=urn:btih:7cc55b287c4bb139cd7ba999688422a5007d9e5c&dn=Mother+Mary+%282026%29+%5BBluray+1080p%5D%5BEsp%5D",
+      "archivo": "Mother Mary (2026) [Bluray 1080p][Esp].mkv",
+      "calidad": "1080p",
+      "tamano": 6661431694
     }
   ]
 }
