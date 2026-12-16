@@ -208,6 +208,45 @@
       "archivo": "Un mal día (2026) [x265 1080p][Esp].mkv",
       "calidad": "1080p",
       "tamano": 3706521576
+    },
+    {
+      "titulo": "El Juicio De Quisling",
+      "anio": 2024,
+      "magnet": "magnet:?xt=urn:btih:ef0d9a75dad047cd17d22fd33c0bd22616e6da8e&dn=El+Juicio+De+Quisling+%282024%29+%5BBluray+1080p%5D%5BEsp%5D",
+      "archivo": "El Juicio De Quisling (2024) [Bluray 1080p][Esp].mkv",
+      "calidad": "1080p",
+      "tamano": 8781212453
+    },
+    {
+      "titulo": "En nombre de otro",
+      "anio": 2026,
+      "magnet": "magnet:?xt=urn:btih:1d01e87b2152e993a4c3c79a7f7888257c71d634&dn=En+nombre+de+otro+%282026%29+%5BBluray+1080p%5D%5BEsp%5D",
+      "archivo": "En nombre de otro (2026) [Bluray 1080p][Esp].mkv",
+      "calidad": "1080p",
+      "tamano": 9190033431
+    },
+    {
+      "titulo": "Jimpa",
+      "magnet": "magnet:?xt=urn:btih:187c0d28d81fca34c6199514f5f1bb8c80331317&dn=Jimpa+%5Bx265+1080p%5D%5BEsp%5D",
+      "archivo": "Jimpa [x265 1080p][Esp].mkv",
+      "calidad": "1080p",
+      "tamano": 2763109813
+    },
+    {
+      "titulo": "la historia de apple",
+      "anio": 2026,
+      "magnet": "magnet:?xt=urn:btih:6facbd03a9c79ca5546cc215d1bb2aae695fbc07&dn=la+historia+de+apple+%282026%29+%5BBluray+1080p%5D%5BEsp%5D",
+      "archivo": "la historia de apple (2026) [Bluray 1080p[Esp].mkv",
+      "calidad": "1080p",
+      "tamano": 3202113942
+    },
+    {
+      "titulo": "Mothers Baby",
+      "anio": 2025,
+      "magnet": "magnet:?xt=urn:btih:1a2527c66ad64799dea5824ec4d6f13c052bf12b&dn=Mothers+Baby+%28La+semilla%29+%282025%29+%5BBluray+1080p%5D%5BEsp%5D",
+      "archivo": "Mothers Baby (La semilla) (2025) [Bluray 1080p][Esp].mkv",
+      "calidad": "1080p",
+      "tamano": 3181490915
     }
   ]
 }
