@@ -1273,6 +1273,33 @@
       "archivo": "Buscando a Wanda [HDTV 1080p][Cap.208].mkv",
       "calidad": "1080p",
       "tamano": 2597824126
+    },
+    {
+      "titulo": "Nocturno",
+      "temporada": 1,
+      "episodio": 6,
+      "magnet": "magnet:?xt=urn:btih:55787e626bf03393d3039332316c4b35e572bfaf&dn=Nocturno+%5BHDTV+1080p%5D%5BCap.106%5D",
+      "archivo": "Nocturno [HDTV 1080p][Cap.106].mkv",
+      "calidad": "1080p",
+      "tamano": 3145534376
+    },
+    {
+      "titulo": "Nocturno",
+      "temporada": 1,
+      "episodio": 7,
+      "magnet": "magnet:?xt=urn:btih:738e6e7daf41c4f70d0497078ece71ee3e8962cb&dn=Nocturno+%5BHDTV+1080p%5D%5BCap.107%5D",
+      "archivo": "Nocturno [HDTV 1080p][Cap.107].mkv",
+      "calidad": "1080p",
+      "tamano": 2642139031
+    },
+    {
+      "titulo": "Nocturno",
+      "temporada": 1,
+      "episodio": 8,
+      "magnet": "magnet:?xt=urn:btih:46a9bce168b0ef90512a9cda4b41f8c7191c616a&dn=Nocturno+%5BHDTV+1080p%5D%5BCap.108%5D",
+      "archivo": "Nocturno [HDTV 1080p][Cap.108].mkv",
+      "calidad": "1080p",
+      "tamano": 2369135788
     }
   ]
 }
