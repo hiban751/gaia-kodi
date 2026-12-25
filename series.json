@@ -1372,6 +1372,24 @@
       "archivo": "De nueve a seis [HDTV 1080p][Cap.108].mkv",
       "calidad": "1080p",
       "tamano": 3403882895
+    },
+    {
+      "titulo": "Harry Potter",
+      "temporada": 1,
+      "episodio": 1,
+      "magnet": "magnet:?xt=urn:btih:6b58525e622b6578cbac268cafffee048707cf6a&dn=Harry+Potter+%5BHDTV+720p%5D%5BCap.101%5D",
+      "archivo": "Harry Potter [HDTV 720p][Cap.101].mkv",
+      "calidad": "720p",
+      "tamano": 1864797033
+    },
+    {
+      "titulo": "Harry Potter",
+      "temporada": 1,
+      "episodio": 2,
+      "magnet": "magnet:?xt=urn:btih:5863f4db37dc30d755a27945d3eac74c19d03793&dn=Harry+Potter+%5BHDTV+720p%5D%5BCap.102%5D",
+      "archivo": "Harry Potter [HDTV 720p][Cap.102].mkv",
+      "calidad": "720p",
+      "tamano": 1903933081
     }
   ]
 }
