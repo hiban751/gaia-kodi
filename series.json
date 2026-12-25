@@ -1390,6 +1390,24 @@
       "archivo": "Harry Potter [HDTV 720p][Cap.102].mkv",
       "calidad": "720p",
       "tamano": 1903933081
+    },
+    {
+      "titulo": "Harry Potter",
+      "temporada": 1,
+      "episodio": 1,
+      "magnet": "magnet:?xt=urn:btih:6937d0c5576b7ae38c573adf36be796a54f4b55a&dn=Harry+Potter+%5BHDTV+1080p%5D%5BCap.101%5D",
+      "archivo": "Harry Potter [HDTV 1080p][Cap.101].mkv",
+      "calidad": "1080p",
+      "tamano": 4553671244
+    },
+    {
+      "titulo": "Harry Potter",
+      "temporada": 1,
+      "episodio": 2,
+      "magnet": "magnet:?xt=urn:btih:ee1653e984e801e3d2e894de6d3b7096054cd59e&dn=Harry+Potter+%5BHDTV+1080p%5D%5BCap.102%5D",
+      "archivo": "Harry Potter [HDTV 1080p][Cap.102].mkv",
+      "calidad": "1080p",
+      "tamano": 4665522849
     }
   ]
 }
