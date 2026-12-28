@@ -319,6 +319,51 @@
       "archivo": "Fatherland (2026) [x265 1080p][Esp].mkv",
       "calidad": "1080p",
       "tamano": 2912169077
+    },
+    {
+      "titulo": "Fatherland",
+      "anio": 2026,
+      "magnet": "magnet:?xt=urn:btih:0744c37f612f50c4161297ae0f142ad88e8c2706&dn=Fatherland+%282026%29+%5BBluray%5D%5BEsp%5D",
+      "archivo": "Fatherland (2026) [Bluray][Esp].avi",
+      "tamano": 1193954226
+    },
+    {
+      "titulo": "Fatherland",
+      "anio": 2026,
+      "magnet": "magnet:?xt=urn:btih:24916db3cf60b04ec09389c730207df831f1d73c&dn=Fatherland+%282026%29+%5Bx265+1080p%5D%5BEsp%5D",
+      "archivo": "Fatherland (2026) [x265 1080p][Esp].mkv",
+      "calidad": "1080p",
+      "tamano": 2912169077
+    },
+    {
+      "titulo": "Frutas prohibidas",
+      "anio": 2026,
+      "magnet": "magnet:?xt=urn:btih:5ddf662a66a842b261daea33576e5bb9f436f876&dn=Frutas+prohibidas+%28Forbidden+Fruits%29+%282026%29+%5BBluray%5D%5BEsp%5D",
+      "archivo": "Frutas prohibidas (Forbidden Fruits) (2026) [Bluray][Esp].avi",
+      "tamano": 1514641468
+    },
+    {
+      "titulo": "Frutas prohibidas",
+      "anio": 2026,
+      "magnet": "magnet:?xt=urn:btih:9de55322b77c9f806d765c9fdc45a4b54290d4cd&dn=Frutas+prohibidas+%28Forbidden+Fruits%29+%282026%29+%5Bx265+1080p%5D%5BEsp%5D",
+      "archivo": "Frutas prohibidas (Forbidden Fruits) (2026) [x265 1080p][Esp].mkv",
+      "calidad": "1080p",
+      "tamano": 3719378018
+    },
+    {
+      "titulo": "Prometido el cielo",
+      "anio": 2025,
+      "magnet": "magnet:?xt=urn:btih:803dfee3dc8c3e6c100e3e3aeca77e1faee6a505&dn=Prometido+el+cielo+%282025%29+%5BBluray+720p%5D%5BEsp%5D",
+      "archivo": "Prometido el cielo (2025) [Bluray 720p][Esp].mkv",
+      "calidad": "720p",
+      "tamano": 2627473743
+    },
+    {
+      "titulo": "Prometido el cielo",
+      "anio": 2025,
+      "magnet": "magnet:?xt=urn:btih:b1b3619182d7b7dbe271c211add81381edf2ec18&dn=Prometido+el+cielo+%282025%29+%5BBluray%5D%5BEsp%5D",
+      "archivo": "Prometido el cielo (2025) [Bluray][Esp].avi",
+      "tamano": 1277645292
     }
   ]
 }
