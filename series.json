@@ -1408,6 +1408,14 @@
       "archivo": "Harry Potter [HDTV 1080p][Cap.102].mkv",
       "calidad": "1080p",
       "tamano": 4665522849
+    },
+    {
+      "titulo": "Nocturno",
+      "temporada": 1,
+      "episodio": 9,
+      "magnet": "magnet:?xt=urn:btih:1ee161dd261ad04c0c7aa8867d862deccf48ffea&dn=Nocturno+%5BHDTV%5D%5BCap.109%5D",
+      "archivo": "Nocturno [HDTV][Cap.109].avi",
+      "tamano": 571880090
     }
   ]
 }
