@@ -123,3 +123,27 @@ msgstr "Nombre que se usa en el saludo de bienvenida. Déjalo vacío para pregun
 msgctxt "#32027"
 msgid "Welcome greeting already asked"
 msgstr "Saludo de bienvenida ya preguntado"
+
+msgctxt "#32028"
+msgid "Favorites"
+msgstr "Favoritos"
+
+msgctxt "#32029"
+msgid "Add to favorites"
+msgstr "Añadir a favoritos"
+
+msgctxt "#32030"
+msgid "Remove from favorites"
+msgstr "Quitar de favoritos"
+
+msgctxt "#32031"
+msgid "No favorites saved"
+msgstr "Sin favoritos guardados"
+
+msgctxt "#32032"
+msgid "Added to favorites"
+msgstr "Añadido a favoritos"
+
+msgctxt "#32033"
+msgid "Removed from favorites"
+msgstr "Quitado de favoritos"

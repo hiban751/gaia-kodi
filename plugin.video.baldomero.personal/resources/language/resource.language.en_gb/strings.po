@@ -123,3 +123,27 @@ msgstr "Name used in the welcome greeting. Leave empty to be asked only once."
 msgctxt "#32027"
 msgid "Welcome greeting already asked"
 msgstr "Welcome greeting already asked"
+
+msgctxt "#32028"
+msgid "Favorites"
+msgstr "Favorites"
+
+msgctxt "#32029"
+msgid "Add to favorites"
+msgstr "Add to favorites"
+
+msgctxt "#32030"
+msgid "Remove from favorites"
+msgstr "Remove from favorites"
+
+msgctxt "#32031"
+msgid "No favorites saved"
+msgstr "No favorites saved"
+
+msgctxt "#32032"
+msgid "Added to favorites"
+msgstr "Added to favorites"
+
+msgctxt "#32033"
+msgid "Removed from favorites"
+msgstr "Removed from favorites"

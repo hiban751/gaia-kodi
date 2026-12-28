@@ -22,8 +22,8 @@ import xbmcgui
 import xbmcvfs
 import xbmcplugin
 
-from resources.lib import (alldebrid, cache as cache_lib, catalogo, parser,
-                           tmdb, trakt)
+from resources.lib import (alldebrid, cache as cache_lib, catalogo, favoritos,
+                           parser, tmdb, trakt)
 
 ADDON = xbmcaddon.Addon()
 ADDON_ID = 'plugin.video.baldomero.personal'
@@ -66,6 +66,8 @@ _TRAKT_VISTAS = None
 _TRAKT_PROGRESOS = None
 _TRAKT_PROGRESOS_PRECARGA = False
 _MONITORES = []
+_BIENVENIDA_MOSTRADA = False
+_FAVORITOS = None
 
 
 def url_interna(**parametros):
@@ -166,6 +168,14 @@ def mensaje_trakt(identificador, defecto):
         return ADDON.getLocalizedString(identificador) or defecto
     except (AttributeError, RuntimeError, TypeError, ValueError):
         return defecto
+
+
+def obtener_favoritos():
+    """Devuelve el gestor de favoritos guardados en el perfil de Kodi."""
+    global _FAVORITOS
+    if _FAVORITOS is None:
+        _FAVORITOS = favoritos.Favoritos(ruta_perfil())
+    return _FAVORITOS
 
 
 def crear_cliente_trakt():
@@ -319,6 +329,72 @@ def clave_serie_base(entrada):
 def clave_serie(entrada):
     """Agrupa variantes del mismo título en una sola serie/anime."""
     return _SERIES_ALIAS.get(clave_titulo_crudo(entrada)) or clave_serie_base(entrada)
+
+
+def id_tmdb_de_entrada(entrada):
+    """Devuelve el ID de TMDB del catálogo o de los metadatos enriquecidos."""
+    entrada = entrada or {}
+    meta = entrada.get('metadata') or {}
+    valor = entrada.get('id_tmdb') or meta.get('id')
+    if valor in (None, ''):
+        return ''
+    return str(valor).strip()
+
+
+def clave_favorito(entrada, incluir_episodio=False):
+    """Clave estable de favorito, compartida por todas las calidades."""
+    entrada = entrada or {}
+    meta = entrada.get('metadata') or {}
+    titulo = (meta.get('titulo') or entrada.get('title') or
+              entrada.get('filename') or '')
+    temporada = None
+    episodio = None
+    if incluir_episodio:
+        temporada = max(1, _entero(entrada.get('season'), 1))
+        episodio = _entero(entrada.get('episode'), 0)
+    return favoritos.clave_elemento(
+        entrada.get('category'), id_tmdb_de_entrada(entrada),
+        parser.clave_agrupacion(titulo),
+        temporada=temporada, episodio=episodio)
+
+
+def datos_favorito(entrada, tipo='pelicula', titulo=None, serie=None):
+    """Datos guardados para mostrar un favorito aunque cambie el catálogo."""
+    entrada = entrada or {}
+    meta = entrada.get('metadata') or {}
+    return {
+        'categoria': str(entrada.get('category') or ''),
+        'tipo': tipo,
+        'titulo': titulo or meta.get('titulo') or entrada.get('title') or '',
+        'id_tmdb': id_tmdb_de_entrada(entrada),
+        'anio': meta.get('anio') or entrada.get('anio') or None,
+        'serie': str(serie or ''),
+        'temporada': _entero(entrada.get('season'), 0) or None,
+        'episodio': _entero(entrada.get('episode'), 0) or None,
+    }
+
+
+def menu_contexto_favorito(clave, datos, gestor=None):
+    """Opción de menú contextual para añadir o quitar un favorito."""
+    if not clave:
+        return []
+    es_favorito = (gestor or obtener_favoritos()).tiene(clave)
+    etiqueta = mensaje_trakt(
+        32030 if es_favorito else 32029,
+        'Quitar de favoritos' if es_favorito else 'Añadir a favoritos')
+    url = url_interna(action='favorito',
+                      modo='quitar' if es_favorito else 'anadir',
+                      clave=clave,
+                      datos=json.dumps(datos or {}, ensure_ascii=False))
+    return [(etiqueta, 'RunPlugin(%s)' % url)]
+
+
+def aplicar_menu_favorito(item, clave, datos, gestor=None):
+    """Añade al ListItem la opción contextual de favoritos."""
+    try:
+        item.addContextMenuItems(menu_contexto_favorito(clave, datos, gestor))
+    except (AttributeError, TypeError, RuntimeError):
+        pass
 
 
 def clave_episodio(entrada):
@@ -1123,8 +1199,10 @@ def _item_refresco_catalogo():
 
 def mostrar_bienvenida():
     """Muestra el saludo configurable solo al abrir la vista principal."""
-    if not configuracion_booleana('show_welcome'):
+    global _BIENVENIDA_MOSTRADA
+    if _BIENVENIDA_MOSTRADA or not configuracion_booleana('show_welcome'):
         return
+    _BIENVENIDA_MOSTRADA = True
     nombre = str(ADDON.getSetting('user_name') or '').strip()
     if not nombre and not configuracion_booleana('welcome_asked'):
         try:
@@ -1190,6 +1268,10 @@ def menu_principal():
     mostrar_bienvenida()
     iconos = {'peliculas': 'DefaultMovies.png', 'series': 'DefaultTVShows.png',
               'anime': 'DefaultTVShows.png', 'documentales': 'DefaultMovies.png'}
+    favoritos_item = crear_item(mensaje_trakt(32028, 'Favoritos'),
+                                icono='DefaultFavourites.png')
+    xbmcplugin.addDirectoryItem(HANDLE, url_interna(action='favoritos'),
+                                favoritos_item, True)
     for categoria, etiqueta, _contenido in CATEGORIAS:
         item = crear_item(etiqueta, icono=iconos.get(categoria, 'DefaultFolder.png'))
         item.setArt(arte_categoria(categoria))
@@ -1215,13 +1297,15 @@ def abrir_ajustes():
 
 def _listar_grupos_series(categoria, elementos):
     """Añade las carpetas de series, anime o docuseries con episodios."""
+    gestor = obtener_favoritos()
     grupos = {}
     for entrada in elementos:
         clave = clave_serie(entrada)
         meta = entrada.get('metadata') or {}
         titulo = meta.get('titulo') or entrada['title'] or 'Sin título'
         if clave not in grupos:
-            grupos[clave] = {'titulo': titulo, 'episodios': set(), 'meta': None}
+            grupos[clave] = {'titulo': titulo, 'episodios': set(), 'meta': None,
+                             'representante': entrada}
         if grupos[clave]['meta'] is None and meta:
             grupos[clave]['meta'] = meta
             if meta.get('titulo'):
@@ -1237,6 +1321,11 @@ def _listar_grupos_series(categoria, elementos):
             info={'title': grupo['titulo'], 'tvshowtitle': grupo['titulo'],
                   'mediatype': 'tvshow'},
             icono='DefaultTVShows.png', meta=grupo['meta'])
+        representante = grupo['representante']
+        clave_fav = clave_favorito(representante)
+        datos = datos_favorito(representante, tipo='serie',
+                               titulo=grupo['titulo'], serie=clave)
+        aplicar_menu_favorito(item, clave_fav, datos, gestor)
         xbmcplugin.addDirectoryItem(
             HANDLE,
             url_interna(action='serie', categoria=categoria, serie=clave),
@@ -1246,6 +1335,7 @@ def _listar_grupos_series(categoria, elementos):
 def _listar_peliculas(categoria, elementos):
     """Añade películas o documentales sueltos agrupando sus fuentes."""
     vistas = vistas_trakt()
+    gestor = obtener_favoritos()
     grupos = {}
     for entrada in elementos:
         clave = entrada.get('movie_key') or parser.clave_pelicula(
@@ -1269,12 +1359,15 @@ def _listar_peliculas(categoria, elementos):
         fuentes = opciones_unicas([opcion_de_video(entrada)
                                    for entrada in grupo['fuentes']])
         titulo = grupo['titulo']
-        ids = ids_trakt_de_entrada(grupo['fuentes'][0])
+        primera = grupo['fuentes'][0]
+        ids = ids_trakt_de_entrada(primera)
         etiqueta = '%s (%d)' % (titulo, len(fuentes)) if len(fuentes) > 1 else titulo
         etiqueta = etiqueta_con_nota(etiqueta, grupo['meta'])
         item = crear_item(etiqueta, carpeta=False, icono='DefaultMovies.png',
                           info={'title': titulo, 'mediatype': 'movie'},
                           meta=grupo['meta'], visto=coincide_con_vistas(ids, vistas))
+        aplicar_menu_favorito(item, clave_favorito(primera),
+                              datos_favorito(primera, titulo=titulo), gestor)
         xbmcplugin.addDirectoryItem(
             HANDLE, url_pelicula(fuentes, titulo, ids, clave=clave), item, False)
 
@@ -1321,8 +1414,11 @@ def listar_temporadas(categoria, serie):
     """Muestra las temporadas disponibles de una serie o anime."""
     temporadas = {}
     serie_meta = None
+    representante = None
     for entrada in crear_catalogo():
         if entrada['category'] == categoria and clave_serie(entrada) == serie:
+            if representante is None:
+                representante = entrada
             if serie_meta is None:
                 serie_meta = entrada.get('metadata')
             numero = max(1, _entero(entrada.get('season'), 1))
@@ -1333,6 +1429,11 @@ def listar_temporadas(categoria, serie):
         return
 
     titulo_serie = (serie_meta or {}).get('titulo') or serie
+    gestor = obtener_favoritos()
+    datos_serie = (datos_favorito(representante, tipo='serie',
+                                  titulo=titulo_serie, serie=serie)
+                   if representante else None)
+    clave_serie_fav = clave_favorito(representante) if representante else ''
     for numero in sorted(temporadas):
         temporada_meta = metadata_temporada(serie_meta, numero) or {}
         if serie_meta and not temporada_meta.get('puntuacion'):
@@ -1348,6 +1449,7 @@ def listar_temporadas(categoria, serie):
             info={'title': nombre, 'tvshowtitle': titulo_serie, 'season': numero,
                   'mediatype': 'season'},
             icono='DefaultTVShows.png', meta=temporada_meta)
+        aplicar_menu_favorito(item, clave_serie_fav, datos_serie, gestor)
         xbmcplugin.addDirectoryItem(
             HANDLE,
             url_interna(action='temporada', categoria=categoria, serie=serie,
@@ -1386,6 +1488,7 @@ def listar_episodios(categoria, serie, temporada):
     titulo_serie = (serie_meta or {}).get('titulo') or serie
     temporada_meta = metadata_temporada(serie_meta, numero_temporada) or {}
     episodios_tmdb = temporada_meta.get('episodios') or {}
+    gestor = obtener_favoritos()
 
     orden = sorted(grupos, key=lambda clave: (
         grupos[clave]['numero'],
@@ -1420,6 +1523,11 @@ def listar_episodios(categoria, serie, temporada):
         item = crear_item(etiqueta_con_nota(etiqueta, meta, serie_meta), carpeta=False,
                           info=info, icono='DefaultVideo.png',
                           meta=meta, thumb=thumb)
+        clave_fav = clave_favorito(primera, incluir_episodio=True)
+        datos_episodio = datos_favorito(
+            primera, tipo='episodio',
+            titulo='%s - %s' % (titulo_serie, titulo), serie=serie)
+        aplicar_menu_favorito(item, clave_fav, datos_episodio, gestor)
         clave_resume = clave_resume_episodio(serie, numero_temporada, numero,
                                              primera['title'])
         xbmcplugin.addDirectoryItem(
@@ -1428,6 +1536,162 @@ def listar_episodios(categoria, serie, temporada):
     xbmcplugin.setPluginCategory(HANDLE, '%s - Temporada %d' % (titulo_serie, numero_temporada))
     xbmcplugin.setContent(HANDLE, 'episodes')
     xbmcplugin.endOfDirectory(HANDLE)
+
+
+def _favoritos_agrupados(catalogo):
+    """Indexa las entradas del catálogo por clave de serie y de episodio."""
+    agrupados = {}
+    for entrada in catalogo:
+        claves = [clave_favorito(entrada)]
+        if entrada_con_temporada(entrada):
+            claves.append(clave_favorito(entrada, incluir_episodio=True))
+        for clave in claves:
+            agrupados.setdefault(clave, []).append(entrada)
+    return agrupados
+
+
+def _item_favorito_serie(datos, entradas):
+    """Muestra un favorito de serie/anime/docuseries como carpeta navegable."""
+    primera = entradas[0]
+    meta = primera.get('metadata') or {}
+    titulo = datos.get('titulo') or meta.get('titulo') or primera.get('title') or ''
+    item = crear_item(etiqueta_con_nota(titulo, meta),
+                      info={'title': titulo, 'tvshowtitle': titulo,
+                            'mediatype': 'tvshow'},
+                      icono='DefaultTVShows.png', meta=meta)
+    url = url_interna(action='serie',
+                      categoria=datos.get('categoria') or primera.get('category', ''),
+                      serie=clave_serie(primera) or datos.get('serie') or '')
+    return item, url, True
+
+
+def _item_favorito_episodio(datos, entradas):
+    """Muestra un favorito de episodio con sus calidades disponibles."""
+    primera = entradas[0]
+    temporada = max(1, _entero(datos.get('temporada') or primera.get('season'), 1))
+    episodio = _entero(datos.get('episodio') or primera.get('episode'), 0)
+    coincidentes = [entrada for entrada in entradas
+                    if max(1, _entero(entrada.get('season'), 1)) == temporada
+                    and _entero(entrada.get('episode'), 0) == episodio] or entradas
+    meta = coincidentes[0].get('metadata') or {}
+    titulo_serie = meta.get('titulo') or str(datos.get('serie') or '').split(':', 1)[-1]
+    titulo = datos.get('titulo') or ('%s - %s' % (
+        titulo_serie, etiqueta_episodio(temporada, episodio)))
+    fuentes = opciones_unicas([opcion_de_video(entrada)
+                               for entrada in coincidentes])
+    info = {'title': titulo, 'tvshowtitle': titulo_serie,
+            'season': temporada, 'episode': episodio,
+            'mediatype': 'episode'}
+    item = crear_item(etiqueta_con_nota(titulo, meta), carpeta=False,
+                      info=info, icono='DefaultVideo.png', meta=meta)
+    serie = clave_serie(coincidentes[0])
+    clave_resume = clave_resume_episodio(
+        serie, temporada, episodio, coincidentes[0]['title'])
+    return item, url_episodio(fuentes, titulo, clave_resume), False
+
+
+def _item_favorito_pelicula(datos, entradas, vistas):
+    """Muestra un favorito de película o documental suelto."""
+    primera = entradas[0]
+    meta = primera.get('metadata') or {}
+    titulo = datos.get('titulo') or meta.get('titulo') or primera.get('title') or ''
+    fuentes = opciones_unicas([opcion_de_video(entrada)
+                               for entrada in entradas])
+    ids = ids_trakt_de_entrada(primera)
+    etiqueta = ('%s (%d)' % (titulo, len(fuentes))) if len(fuentes) > 1 else titulo
+    etiqueta = etiqueta_con_nota(etiqueta, meta)
+    item = crear_item(etiqueta, carpeta=False, icono='DefaultMovies.png',
+                      info={'title': titulo, 'mediatype': 'movie'},
+                      meta=meta, visto=coincide_con_vistas(ids, vistas))
+    clave_resume = primera.get('movie_key') or clave_favorito(primera)
+    return item, url_pelicula(fuentes, titulo, ids, clave=clave_resume), False
+
+
+def listar_favoritos():
+    """Lista los favoritos locales respetando la navegación de cada sección."""
+    gestor = obtener_favoritos()
+    guardados = gestor.todos()
+    encabezado = mensaje_trakt(32028, 'Favoritos')
+    if not guardados:
+        vacio = crear_item(mensaje_trakt(32031, 'Sin favoritos guardados'),
+                           icono='DefaultFavourites.png')
+        xbmcplugin.addDirectoryItem(HANDLE, url_interna(action='main'), vacio, True)
+        xbmcplugin.setPluginCategory(HANDLE, encabezado)
+        xbmcplugin.setContent(HANDLE, 'videos')
+        xbmcplugin.endOfDirectory(HANDLE)
+        return
+
+    agrupados = _favoritos_agrupados(crear_catalogo())
+    vistas = vistas_trakt()
+    for clave, datos in guardados:
+        datos = dict(datos or {})
+        entradas = agrupados.get(clave) or []
+        tipo = datos.get('tipo') or 'pelicula'
+        titulo = datos.get('titulo') or clave
+        if entradas and tipo == 'serie':
+            item, url, carpeta = _item_favorito_serie(datos, entradas)
+        elif entradas and tipo == 'episodio':
+            item, url, carpeta = _item_favorito_episodio(datos, entradas)
+        elif entradas:
+            item, url, carpeta = _item_favorito_pelicula(datos, entradas, vistas)
+        else:
+            item = crear_item('%s (No disponible)' % titulo,
+                              icono='DefaultFolder.png')
+            url = url_interna(action='favorito_no_disponible', titulo=titulo)
+            carpeta = False
+        datos['titulo'] = titulo
+        datos.setdefault('categoria', '')
+        aplicar_menu_favorito(item, clave, datos, gestor)
+        xbmcplugin.addDirectoryItem(HANDLE, url, item, carpeta)
+
+    xbmcplugin.setPluginCategory(HANDLE, encabezado)
+    xbmcplugin.setContent(HANDLE, 'videos')
+    xbmcplugin.addSortMethod(HANDLE, xbmcplugin.SORT_METHOD_NONE)
+    xbmcplugin.endOfDirectory(HANDLE)
+
+
+def actualizar_favorito(modo='', clave='', datos_crudos=''):
+    """Añade o quita un favorito y refresca el listado sin salir de él."""
+    if not clave:
+        return
+    gestor = obtener_favoritos()
+    if modo == 'quitar':
+        gestor.quitar(clave)
+        mensaje = mensaje_trakt(32033, 'Quitado de favoritos')
+    else:
+        datos = {}
+        if datos_crudos:
+            try:
+                leido = json.loads(datos_crudos)
+                if isinstance(leido, dict):
+                    datos = leido
+            except (TypeError, ValueError):
+                pass
+        gestor.anadir(clave, datos)
+        mensaje = mensaje_trakt(32032, 'Añadido a favoritos')
+    try:
+        xbmcgui.Dialog().notification('Baldomero', mensaje,
+                                      xbmcgui.NOTIFICATION_INFO, 2000)
+    except Exception as exc:
+        xbmc.log('[Baldomero] No se pudo notificar el favorito: %s' % exc,
+                 xbmc.LOGDEBUG)
+    try:
+        xbmc.executebuiltin('Container.Refresh')
+    except Exception as exc:
+        xbmc.log('[Baldomero] No se pudo refrescar el contenedor: %s' % exc,
+                 xbmc.LOGDEBUG)
+
+
+def favorito_no_disponible(titulo=''):
+    """Avisa si un favorito ya no figura en el catálogo compartido."""
+    try:
+        xbmcgui.Dialog().notification(
+            'Baldomero',
+            'Ya no disponible en el catálogo: %s' % (titulo or 'Favorito'),
+            xbmcgui.NOTIFICATION_WARNING, 4000)
+    except Exception:
+        pass
+    xbmcplugin.setResolvedUrl(HANDLE, False, xbmcgui.ListItem())
 
 
 def resolver_enlace(enlace, archivo=''):
@@ -1710,6 +1974,14 @@ def enrutar():
         revocar_alldebrid()
     elif accion == 'refresh_catalog':
         refresh_catalog()
+    elif accion == 'favoritos':
+        listar_favoritos()
+    elif accion == 'favorito':
+        actualizar_favorito(ARGUMENTOS.get('modo', ''),
+                            ARGUMENTOS.get('clave', ''),
+                            ARGUMENTOS.get('datos', ''))
+    elif accion == 'favorito_no_disponible':
+        favorito_no_disponible(ARGUMENTOS.get('titulo', ''))
     elif accion == 'categoria':
         listar_categoria(ARGUMENTOS.get('categoria', ''))
     elif accion == 'serie':
