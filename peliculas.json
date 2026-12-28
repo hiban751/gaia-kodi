@@ -311,6 +311,14 @@
       "archivo": "Klaus (2019) [Bluray 1080p][Esp].mkv",
       "calidad": "1080p",
       "tamano": 4706958286
+    },
+    {
+      "titulo": "Fatherland",
+      "anio": 2026,
+      "magnet": "magnet:?xt=urn:btih:24916db3cf60b04ec09389c730207df831f1d73c&dn=Fatherland+%282026%29+%5Bx265+1080p%5D%5BEsp%5D",
+      "archivo": "Fatherland (2026) [x265 1080p][Esp].mkv",
+      "calidad": "1080p",
+      "tamano": 2912169077
     }
   ]
 }
