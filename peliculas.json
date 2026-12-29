@@ -508,6 +508,44 @@
       "archivo": "Yndige.Mennesker.2025.1080p.WEBRip.x264.AAC5.1-[YTS.GG - YTS.BZ].mp4",
       "calidad": "1080p",
       "tamano": 2307005870
+    },
+    {
+      "titulo": "Fatherland",
+      "anio": 2026,
+      "magnet": "magnet:?xt=urn:btih:24916db3cf60b04ec09389c730207df831f1d73c&dn=Fatherland+%282026%29+%5Bx265+1080p%5D%5BEsp%5D",
+      "archivo": "Fatherland (2026) [x265 1080p][Esp].mkv",
+      "calidad": "1080p",
+      "tamano": 2912169077
+    },
+    {
+      "titulo": "Frutas prohibidas",
+      "anio": 2026,
+      "magnet": "magnet:?xt=urn:btih:5ddf662a66a842b261daea33576e5bb9f436f876&dn=Frutas+prohibidas+%28Forbidden+Fruits%29+%282026%29+%5BBluray%5D%5BEsp%5D",
+      "archivo": "Frutas prohibidas (Forbidden Fruits) (2026) [Bluray][Esp].avi",
+      "tamano": 1514641468
+    },
+    {
+      "titulo": "Frutas prohibidas",
+      "anio": 2026,
+      "magnet": "magnet:?xt=urn:btih:9de55322b77c9f806d765c9fdc45a4b54290d4cd&dn=Frutas+prohibidas+%28Forbidden+Fruits%29+%282026%29+%5Bx265+1080p%5D%5BEsp%5D",
+      "archivo": "Frutas prohibidas (Forbidden Fruits) (2026) [x265 1080p][Esp].mkv",
+      "calidad": "1080p",
+      "tamano": 3719378018
+    },
+    {
+      "titulo": "Scrooge y Los Fantasmas De La Navidad",
+      "anio": 2026,
+      "magnet": "magnet:?xt=urn:btih:f19327b98a76220bb1de02c170fff8eb83aa0532&dn=Scrooge+y+Los+Fantasmas+De+La+Navidad+%282026%29+%5BBluray+1080p%5D%5BEsp%5D",
+      "archivo": "Scrooge y Los Fantasmas De La Navidad (2026) [Bluray 1080p][Esp].mkv",
+      "calidad": "1080p",
+      "tamano": 8089636825
+    },
+    {
+      "titulo": "Scrooge y Los Fantasmas De La Navidad",
+      "anio": 2026,
+      "magnet": "magnet:?xt=urn:btih:922813e6ed693e701955c39d16b95762c1c3c355&dn=Scrooge+y+Los+Fantasmas+De+La+Navidad+%282026%29+%5BBluray%5D%5BEsp%5D",
+      "archivo": "Scrooge y Los Fantasmas De La Navidad (2026) [Bluray][Esp].avi",
+      "tamano": 1711023622
     }
   ]
 }
